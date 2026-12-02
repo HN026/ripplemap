@@ -669,7 +669,22 @@ and coverage. Missing metadata and unsupported checks remain explicit.
 See the [evidence contract](docs/evidence-contract.md) for its validation rules,
 shared/ecosystem responsibility boundaries, and non-destructive evolution policy.
 Existing CLI JSON formats, saved reports, and database schema 3 are unchanged.
-This library contract does not itself add another language or adapter dispatch.
+The built-in `typescript-npm` adapter owns npm resolution, TypeScript public API
+rules, supported changes, and optional compiler validation. Storage, exact usage
+lookup, aggregation, and report presentation remain shared.
+
+Inspect support and explain adapter selection from committed package files:
+
+```sh
+cargo run --locked -- adapters list --json
+cargo run --locked -- adapters detect \
+  --manifest ripplemap.json --repository consumer --commit "$COMMIT" --json
+```
+
+These commands execute no helper/indexer and do not open the database. Selection
+is evidence of a package marker or explicit configuration, not a successful
+compatibility check. See [adapter architecture](docs/adapters.md) for ownership,
+capability semantics, library entry points, and preserved legacy formats.
 
 ## Check the Rust implementation
 

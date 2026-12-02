@@ -6,8 +6,9 @@ or a particular compiler the identity of every package.
 
 This is an additional library contract. Existing CLI commands, API extraction
 artifacts, analysis reports, health reports, and saved analysis runs retain their
-existing JSON shapes and routing. There is no adapter registry or second-ecosystem
-implementation in this contract.
+existing JSON shapes. The fixed TypeScript/npm adapter produces common records;
+see [adapter architecture](adapters.md) for its dispatch and compatibility views.
+No second ecosystem is implemented.
 
 ## Format and validation
 
@@ -171,9 +172,9 @@ inferred. Other payloads require their own documented versioned type.
 | Representation of public bindings and raw symbols | Public visibility, exports, re-exports, overloads, and extraction |
 | Representation of changes and compiler diagnostics | Supported change classification and authorized compiler execution |
 
-This table specifies responsibility boundaries; it does not claim all existing
-modules have already been moved behind an adapter. Existing command behavior and
-TypeScript/npm limitations remain as documented in the README.
+These boundaries are implemented by the fixed TypeScript/npm adapter and shared
+engine, described in [adapter architecture](adapters.md). Existing command
+behavior and TypeScript/npm limitations remain as documented in the README.
 
 ## Compatibility and evolution
 
