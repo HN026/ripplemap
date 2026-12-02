@@ -658,6 +658,19 @@ export, checks the exact missing-export diagnostic, and checks execution failure
 timeout, and dirty-checkout handling. It performs no installation, index generation,
 or modification to the original fixture. Normal Rust tests need no Node/indexer.
 
+## Reusable repository evidence contract
+
+The Rust library exposes a separately versioned repository evidence contract in
+`ripplemap::evidence`. It retains ecosystem-qualified package identities, exact
+revisions and package roots, raw symbols and public-binding candidates, encoded
+positions, provenance, typed signature evidence, capabilities, check outcomes,
+and coverage. Missing metadata and unsupported checks remain explicit.
+
+See the [evidence contract](docs/evidence-contract.md) for its validation rules,
+shared/ecosystem responsibility boundaries, and non-destructive evolution policy.
+Existing CLI JSON formats, saved reports, and database schema 3 are unchanged.
+This library contract does not itself add another language or adapter dispatch.
+
 ## Check the Rust implementation
 
 ```sh
