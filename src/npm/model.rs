@@ -1,13 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
-#[serde(rename_all = "snake_case")]
-pub enum Kind {
-    Production,
-    Development,
-    Peer,
-    Optional,
-}
+pub use crate::evidence::DependencyKind as Kind;
 
 impl Kind {
     /**
@@ -87,4 +80,17 @@ pub struct EvidenceSet {
  */
 pub fn pointer(value: &str) -> String {
     value.replace('~', "~0").replace('/', "~1")
+}
+
+impl From<&Status> for crate::evidence::ResolutionStatus {
+    /**
+     * Preserve npm resolution outcomes in the explicit common status vocabulary.
+     */
+    fn from(status: &Status) -> Self {
+        match status {
+            Status::Resolved => Self::Resolved,
+            Status::Unresolved => Self::Unresolved,
+            Status::Unsupported => Self::Unsupported,
+        }
+    }
 }

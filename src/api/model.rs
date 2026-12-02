@@ -46,11 +46,7 @@ pub struct Export {
     pub signature: Option<Signature>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
-pub struct Signature {
-    pub required_parameters: u32,
-}
+pub use crate::evidence::TypeScriptFunctionV1 as Signature;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -109,4 +105,18 @@ pub struct Bridge {
     pub head: Snapshot,
     pub base_mapping: Option<Mapping>,
     pub head_mapping: Option<Mapping>,
+}
+
+impl From<&Status> for crate::evidence::ResolutionStatus {
+    /**
+     * Preserve public-binding resolution outcomes without conflating health statuses.
+     */
+    fn from(status: &Status) -> Self {
+        match status {
+            Status::Resolved => Self::Resolved,
+            Status::Ambiguous => Self::Ambiguous,
+            Status::Unsupported => Self::Unsupported,
+            Status::Missing => Self::Missing,
+        }
+    }
 }

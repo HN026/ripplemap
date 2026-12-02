@@ -36,11 +36,7 @@ pub struct Usage {
     pub symbol_roles: i32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct Position {
-    pub line: u64,
-    pub column: u64,
-}
+pub use crate::evidence::Position;
 
 const MATCHES: &str = "FROM symbol_references o
     JOIN symbols sym ON sym.id = o.symbol_id

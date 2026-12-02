@@ -2,14 +2,7 @@ use crate::{impact::Position, npm, store::Snapshot};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
-#[serde(rename_all = "snake_case")]
-pub enum Status {
-    Healthy,
-    Unknown,
-    Incompatible,
-    CheckFailed,
-}
+pub use crate::evidence::HealthStatus as Status;
 
 impl Status {
     /**

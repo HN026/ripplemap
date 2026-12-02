@@ -2,12 +2,7 @@ use super::Comparison;
 use crate::{api::ApiSnapshot, impact::Usage, store::Snapshot};
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
-#[serde(deny_unknown_fields)]
-pub struct Consumer {
-    pub repository: String,
-    pub commit: String,
-}
+pub use crate::evidence::SnapshotKey as Consumer;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
