@@ -1,3 +1,4 @@
+mod adapters;
 mod analyze;
 mod api;
 mod args;
@@ -20,6 +21,7 @@ use args::{Cli, Command};
 pub fn run() -> Result<std::process::ExitCode> {
     let cli = Cli::parse();
     match cli.command {
+        Command::Adapters { command } => adapters::run(command),
         Command::Health(args) => return health::run(&cli.database, args),
         Command::Analyze(args) => return analyze::run(&cli.database, args),
         Command::Runs { command } => analyze::runs(&cli.database, command),

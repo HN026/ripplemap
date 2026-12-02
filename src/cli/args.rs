@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 use ripplemap::impact;
 
-use super::{analyze, api, dependencies, health, repositories};
+use super::{adapters, analyze, api, dependencies, health, repositories};
 
 #[derive(Parser)]
 #[command(
@@ -19,6 +19,11 @@ pub(super) struct Cli {
 
 #[derive(Subcommand)]
 pub(super) enum Command {
+    /// Explain adapter selection and supported checks without running external tools.
+    Adapters {
+        #[command(subcommand)]
+        command: adapters::Command,
+    },
     /// Check compatibility within an explicit dependency or TypeScript profile.
     Health(health::Health),
     /// Compare explicit library APIs and save observed consumer impact.
