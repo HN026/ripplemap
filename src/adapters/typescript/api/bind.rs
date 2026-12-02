@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use anyhow::{Context, Result, ensure};
 use rusqlite::{OptionalExtension, params};
 
-use super::{ApiSnapshot, Extraction, Mapping, Package, Site, Status};
+use crate::api::{ApiSnapshot, Extraction, Mapping, Package, Site, Status};
 use crate::{
     scip,
     store::{Snapshot, Store},
@@ -80,7 +80,7 @@ fn current_snapshot(store: &Store, expected: &Snapshot) -> Result<Snapshot> {
 /**
  * Check the supported artifact format, compiler version, package, and entry points.
  */
-fn validate_evidence(evidence: &Extraction) -> Result<()> {
+pub(crate) fn validate_evidence(evidence: &Extraction) -> Result<()> {
     ensure!(
         evidence.format_version == 1 && evidence.typescript_version == "6.0.3",
         "unsupported API evidence/compiler version"
@@ -232,7 +232,7 @@ fn symbols_at(
  */
 fn bind_export(
     store: &Store,
-    export: &super::Export,
+    export: &crate::api::Export,
     producer: &Snapshot,
     declarations: &Snapshot,
     package: &Package,

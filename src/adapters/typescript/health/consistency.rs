@@ -1,4 +1,4 @@
-use super::{Diagnostic, Status};
+use crate::health::{Diagnostic, Status};
 use crate::{dependencies::DependencyReport, impact, npm, repository::Revision, store::Store};
 use anyhow::Result;
 use rusqlite::params;
@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 /**
  * Compare committed dependency evidence and collect document/package consistency gaps.
  */
-pub(super) fn inspect(
+pub(crate) fn inspect(
     store: &Store,
     revision: &Revision,
     saved: &DependencyReport,

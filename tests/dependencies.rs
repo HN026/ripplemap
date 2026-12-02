@@ -255,6 +255,26 @@ fn missing_and_unsupported_npm_evidence_is_explicit_and_old_databases_are_preser
             .iter()
             .all(|d| d.status == Status::Unsupported)
     );
+    let projected = tempdir()?;
+    let mut store = Store::open(&projected.path().join("index.sqlite3"))?;
+    import(&mut store, root, &commit)?;
+    let repository = Repository {
+        id: "consumer".into(),
+        path: path.clone(),
+    };
+    let saved = dependencies::scan(&mut store, &repository, &commit)?;
+    let common = ripplemap::adapters::Adapter::TypescriptNpm
+        .dependency_evidence(&saved, &Revision::open(&path, &commit)?)?;
+    assert_eq!(
+        common.packages[0].key.revision.package_root,
+        "fixtures/semantic/removed-consumer"
+    );
+    assert!(
+        common
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "unsupported_lockfile_version")
+    );
     let original: Value = serde_json::from_slice(&fs::read(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("package-lock.json"),
     )?)?;

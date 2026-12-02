@@ -1,5 +1,6 @@
-use super::{Diagnostic, Options, Report, Status, compiler, consistency, versions};
+use super::{Diagnostic, Options, Report, Status};
 use crate::{
+    adapters::Adapter,
     repository::{self, Repository, Revision},
     store::Store,
 };
@@ -15,10 +16,23 @@ pub fn check(
     commit: &str,
     options: &Options,
 ) -> Result<Report> {
+    check_with_adapter(Adapter::TypescriptNpm, store, repository, commit, options)
+}
+
+/**
+ * Coordinate an explicitly selected adapter while keeping storage and report assembly shared.
+ */
+pub fn check_with_adapter(
+    adapter: Adapter,
+    store: &Store,
+    repository: &Repository,
+    commit: &str,
+    options: &Options,
+) -> Result<Report> {
     validate_options(commit, options)?;
-    let mut report = super::profile::report(repository, commit, options)?;
-    evaluate(store, repository, options, &mut report)?;
-    report.finish(options.limit);
+    let mut report = adapter.health_report(repository, commit, options)?;
+    evaluate(adapter, store, repository, options, &mut report)?;
+    report.finish(adapter, options.limit);
     Ok(report)
 }
 
@@ -26,6 +40,7 @@ pub fn check(
  * Run committed evidence checks and the optional compiler against matching inputs.
  */
 fn evaluate(
+    adapter: Adapter,
     store: &Store,
     repository: &Repository,
     options: &Options,
@@ -47,12 +62,13 @@ fn evaluate(
             return Ok(());
         }
     };
-    let Some(inspected) = inspect_dependencies(store, &revision, &saved, report) else {
+    let Some(inspected) = inspect_dependencies(adapter, store, &revision, &saved, report) else {
         return Ok(());
     };
     if let Some(settings) = &options.compiler {
-        compiler::check(repository, &revision, &inspected, settings, report);
+        adapter.compiler_check(repository, &revision, &inspected, settings, report);
     }
+    adapter.health_evidence(report, &inspected, &revision)?;
     if !store
         .snapshot(&repository.id, &report.commit)
         .is_ok_and(|s| s == snapshot)
@@ -93,12 +109,13 @@ fn validate_options(commit: &str, options: &Options) -> Result<()> {
  * diagnostics.
  */
 fn inspect_dependencies(
+    adapter: Adapter,
     store: &Store,
     revision: &Revision,
     saved: &crate::dependencies::DependencyReport,
     report: &mut Report,
 ) -> Option<crate::dependencies::DependencyReport> {
-    let current = match consistency::inspect(store, revision, saved) {
+    let current = match adapter.consistency(store, revision, saved) {
         Ok((current, diagnostics)) => {
             report.diagnostics.extend(diagnostics);
             current
@@ -114,7 +131,7 @@ fn inspect_dependencies(
         }
     };
     report.files = current.files.clone();
-    report.dependencies = versions::inspect(&current);
+    report.dependencies = adapter.dependency_health(&current);
     Some(crate::dependencies::DependencyReport {
         snapshot: saved.snapshot.clone(),
         evidence: current,

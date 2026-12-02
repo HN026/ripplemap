@@ -1,10 +1,11 @@
+pub mod adapters;
 pub mod analysis;
 pub mod api;
 pub mod dependencies;
 pub mod evidence;
 pub mod health;
 pub mod impact;
-pub mod npm;
+pub use adapters::typescript::npm;
 pub mod report;
 pub mod repository;
 pub mod scip;

@@ -121,7 +121,10 @@ impl Validation<'_> {
             self.package(target)?;
         }
         text(&dependency.requested_name)?;
-        text(&dependency.requirement)?;
+        ensure!(
+            !dependency.requirement.chars().any(char::is_control),
+            "dependency requirement contains control characters"
+        );
         resolution(dependency.status, &dependency.reason)?;
         if dependency.status == ResolutionStatus::Resolved {
             conclusive(&dependency.evidence)?;

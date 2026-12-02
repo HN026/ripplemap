@@ -1,4 +1,4 @@
-use super::{Options, Report, Status};
+use crate::health::{Options, Report, Status};
 use crate::repository::Repository;
 use anyhow::Result;
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
@@ -7,7 +7,7 @@ use time::{OffsetDateTime, format_description::well_known::Rfc3339};
  * Initialize the named health profile, enabled checks, and explicit evidence
  * limitations.
  */
-pub(super) fn report(repository: &Repository, commit: &str, options: &Options) -> Result<Report> {
+pub(crate) fn report(repository: &Repository, commit: &str, options: &Options) -> Result<Report> {
     let now = OffsetDateTime::now_utc();
     let mut report = Report {
         format_version: 1, repository: repository.id.clone(), commit: commit.to_ascii_lowercase(), evaluated_at: now.format(&Rfc3339)?,

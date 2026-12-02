@@ -1,6 +1,6 @@
 use anyhow::{Result, ensure};
 
-use super::{ApiSnapshot, Bridge, Resolution, Status, validate};
+use crate::api::{ApiSnapshot, Bridge, Resolution, Status, validate};
 use crate::{
     impact, scip,
     store::{Snapshot, Store},
@@ -131,7 +131,7 @@ pub fn bridge(store: &Store, base: &ApiSnapshot, head: &ApiSnapshot, name: &str)
 fn classify_symbol(
     package: Option<&scip::Package>,
     api: &ApiSnapshot,
-    candidates: &[super::Mapping],
+    candidates: &[crate::api::Mapping],
 ) -> (Status, &'static str) {
     match package {
         None => (

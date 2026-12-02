@@ -1,11 +1,11 @@
-use super::{DependencyResult, Diagnostic, Status};
+use crate::health::{DependencyResult, Diagnostic, Status};
 use crate::npm::{self, Dependency, EvidenceSet, Kind};
 use node_semver::{Range, Version};
 
 /**
  * Evaluate each recorded dependency and attach declaration/resolution evidence.
  */
-pub(super) fn inspect(evidence: &EvidenceSet) -> Vec<DependencyResult> {
+pub(crate) fn inspect(evidence: &EvidenceSet) -> Vec<DependencyResult> {
     evidence
         .dependencies
         .iter()

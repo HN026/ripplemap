@@ -79,6 +79,32 @@ fn setup() -> anyhow::Result<(TempDir, Store, Vec<ApiSnapshot>, Vec<Snapshot>)> 
 fn packaged_api_resolution_preserves_aliases_versions_and_observed_locations() -> anyhow::Result<()>
 {
     let (_directory, mut store, apis, consumers) = setup()?;
+    let common = ripplemap::adapters::Adapter::TypescriptNpm.public_api(&apis[0])?;
+    assert_eq!(common.package.ecosystem, "npm");
+    assert_eq!(common.compiler_inputs.len(), apis[0].evidence.files.len());
+    assert_eq!(common.compiler.version.as_deref(), Some("6.0.3"));
+    let legacy = common
+        .bindings
+        .iter()
+        .find(|b| b.identity.name == "legacy")
+        .unwrap();
+    assert_eq!(legacy.consumer_symbols[0].raw, LEGACY);
+    assert_eq!(
+        legacy.locations[0].position_encoding,
+        ripplemap::evidence::PositionEncoding::Utf16
+    );
+    assert_eq!(
+        common.sources[&legacy.source].commit,
+        apis[0].producer.commit
+    );
+    let mut other = apis[0].clone();
+    other.evidence.package.manager = "go".into();
+    assert!(
+        ripplemap::adapters::Adapter::TypescriptNpm
+            .public_api(&other)
+            .is_err()
+    );
+    assert!(ripplemap::analysis::compare(&apis[0], &other).is_err());
     let result = api::resolve(&store, &apis[0], &consumers[0], LEGACY, 100)?;
     assert_eq!(result.status, Status::Resolved);
     assert_eq!(result.candidates.len(), 1);

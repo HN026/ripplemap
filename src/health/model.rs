@@ -35,7 +35,7 @@ impl Diagnostic {
      * Create a structured diagnostic with empty optional location and dependency
      * evidence.
      */
-    pub(super) fn new(check: &str, code: &str, status: Status, message: impl Into<String>) -> Self {
+    pub(crate) fn new(check: &str, code: &str, status: Status, message: impl Into<String>) -> Self {
         Self {
             check: check.into(),
             code: code.into(),

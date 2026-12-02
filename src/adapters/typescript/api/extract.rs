@@ -10,7 +10,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use tempfile::NamedTempFile;
 
-use super::{ApiSnapshot, Extraction, bind};
+use crate::api::{ApiSnapshot, Extraction, bind};
 use crate::{
     repository::{Repository, Revision},
     store::Store,

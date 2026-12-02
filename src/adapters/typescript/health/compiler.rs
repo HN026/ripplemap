@@ -1,6 +1,6 @@
 mod process;
 
-use super::{Compiler, CompilerEvidence, Diagnostic, Report, Status};
+use crate::health::{Compiler, CompilerEvidence, Diagnostic, Report, Status};
 use crate::{
     dependencies::DependencyReport,
     npm,
@@ -31,7 +31,7 @@ struct CompilerDiagnostic {
 /**
  * Initialize compiler evidence and convert execution errors into health diagnostics.
  */
-pub(super) fn check(
+pub(crate) fn check(
     repository: &Repository,
     revision: &Revision,
     saved: &DependencyReport,

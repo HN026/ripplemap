@@ -35,6 +35,13 @@ fn command(path: &Path) -> Command {
 
 impl Revision {
     /**
+     * Return the exact normalized commit used for every committed evidence read.
+     */
+    pub fn commit(&self) -> &str {
+        &self.commit
+    }
+
+    /**
      * Return the canonical checkout root used for committed evidence reads.
      */
     pub(crate) fn root(&self) -> &Path {

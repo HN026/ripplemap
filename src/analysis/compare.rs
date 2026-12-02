@@ -1,9 +1,13 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 
-use crate::api::{ApiSnapshot, Export, Mapping, Status};
+use crate::{
+    adapters,
+    api::{ApiSnapshot, Export, Mapping, Status},
+    evidence::{PublicBinding, ResolutionStatus},
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
@@ -39,32 +43,53 @@ pub struct Comparison {
 }
 
 /**
- * Compare supported public exports in deterministic order and retain evidence gaps.
+ * Compare common public bindings and delegate compatibility rules to their adapter.
  */
 pub fn compare(base: &ApiSnapshot, head: &ApiSnapshot) -> Result<Comparison> {
+    let adapter = adapters::for_ecosystem(&base.evidence.package.manager)?;
     ensure!(
-        base.evidence.package.manager == head.evidence.package.manager
-            && base.evidence.package.name == head.evidence.package.name
-            && base.evidence.entrypoint == head.evidence.entrypoint,
+        adapter == adapters::for_ecosystem(&head.evidence.package.manager)?,
+        "base/head must use the same ecosystem"
+    );
+    let before = adapter.public_api(base)?;
+    let after = adapter.public_api(head)?;
+    ensure!(
+        before.package.ecosystem == after.package.ecosystem
+            && before.package.name == after.package.name
+            && before.entrypoint == after.entrypoint,
         "base/head must describe the same package and public entry point"
     );
-    let after: BTreeMap<_, _> = head.evidence.exports.iter().map(|e| (&e.name, e)).collect();
+    let next: BTreeMap<_, _> = after
+        .bindings
+        .iter()
+        .map(|b| (&b.identity.name, b))
+        .collect();
     let mut result = Comparison {
         changes: vec![],
         issues: vec![],
         retained_exports: vec![],
     };
-    let before: BTreeMap<_, _> = base.evidence.exports.iter().map(|e| (&e.name, e)).collect();
-    for (name, export) in before {
-        compare_export(base, head, export, after.get(name).copied(), &mut result)?;
+    for binding in &before.bindings {
+        compare_binding(
+            adapter,
+            base,
+            head,
+            binding,
+            next.get(&binding.identity.name).copied(),
+            &after.extraction_source,
+            &mut result,
+        )?;
     }
-    for export in &head.evidence.exports {
-        if !base.evidence.exports.iter().any(|e| e.name == export.name)
-            && export.status != Status::Resolved
+    for binding in &after.bindings {
+        if !before
+            .bindings
+            .iter()
+            .any(|b| b.identity.name == binding.identity.name)
+            && binding.status != ResolutionStatus::Resolved
         {
             result.issues.push(Issue {
-                export: export.name.clone(),
-                status: export.status.clone(),
+                export: binding.identity.name.clone(),
+                status: Status::Unsupported,
                 explanation: "Unsupported added head export; no compatibility classification"
                     .into(),
             });
@@ -75,100 +100,60 @@ pub fn compare(base: &ApiSnapshot, head: &ApiSnapshot) -> Result<Comparison> {
 }
 
 /**
- * Classify one baseline binding when both supplied definition mappings are supported.
+ * Retain per-binding evidence gaps or delegate supported changes to the selected adapter.
  */
-fn compare_export(
+fn compare_binding(
+    adapter: adapters::Adapter,
     base: &ApiSnapshot,
     head: &ApiSnapshot,
-    export: &Export,
-    next: Option<&Export>,
+    binding: &PublicBinding,
+    next: Option<&PublicBinding>,
+    head_source: &str,
     result: &mut Comparison,
 ) -> Result<()> {
-    let name = &export.name;
-    let mapping = base
-        .mappings
-        .iter()
-        .find(|m| &m.name == name)
-        .ok_or_else(|| anyhow::anyhow!("missing base mapping for {name:?}"))?;
-    let next_mapping = head.mappings.iter().find(|m| &m.name == name);
-    if mapping.status != Status::Resolved
-        || next_mapping.is_some_and(|m| m.status != Status::Resolved)
+    let name = &binding.identity.name;
+    if binding.status != ResolutionStatus::Resolved
+        || next.is_some_and(|b| b.status != ResolutionStatus::Resolved)
     {
+        let status = if binding.status != ResolutionStatus::Resolved {
+            binding.status
+        } else {
+            next.unwrap().status
+        };
         result.issues.push(Issue {
             export: name.clone(),
-            status: if mapping.status != Status::Resolved {
-                mapping.status.clone()
-            } else {
-                next_mapping.unwrap().status.clone()
-            },
+            status: legacy_status(status),
             explanation:
                 "Unsupported or unresolved public definition; no automatic change classification"
                     .into(),
         });
         return Ok(());
     }
-    let kind = match next {
-        None => Some(ChangeKind::RemovedExport),
-        Some(next) => {
-            result.retained_exports.push(name.clone());
-            match (&export.signature, &next.signature) {
-                (Some(old), Some(new)) if new.required_parameters > old.required_parameters => {
-                    Some(ChangeKind::RequiredParametersAdded)
-                }
-                (None, _) | (_, None) => {
-                    result.issues.push(Issue {
-                            export: name.clone(),
-                            status: Status::Unsupported,
-                            explanation: "Minimum-argument evidence unavailable; this retained binding's signature is unchecked".into(),
-                        });
-                    None
-                }
-                _ => None,
-            }
-        }
-    };
-    let Some(kind) = kind else { return Ok(()) };
-    result
-        .changes
-        .push(build_change(base, export, next, mapping, kind));
+    if next.is_some() {
+        result.retained_exports.push(name.clone());
+    }
+    match adapter.classify(binding, next, head_source) {
+        Ok(Some(change)) => result
+            .changes
+            .push(adapter.legacy_change(base, head, change)?),
+        Err(explanation) => result.issues.push(Issue {
+            export: name.clone(),
+            status: Status::Unsupported,
+            explanation,
+        }),
+        Ok(None) => {}
+    }
     Ok(())
 }
 
 /**
- * Attach raw identities and all public alias candidates to a classified change.
+ * Keep common resolution outcomes compatible with the version-one analysis view.
  */
-fn build_change(
-    base: &ApiSnapshot,
-    export: &Export,
-    next: Option<&Export>,
-    mapping: &Mapping,
-    kind: ChangeKind,
-) -> Change {
-    let name = &export.name;
-    let symbols: BTreeSet<_> = mapping.declaration_symbols.iter().collect();
-    let candidates: Vec<_> = base
-        .mappings
-        .iter()
-        .filter(|m| m.declaration_symbols.iter().any(|s| symbols.contains(s)))
-        .map(|m| m.name.clone())
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect();
-    Change {
-            export: name.clone(),
-            explanation: match kind {
-                ChangeKind::RemovedExport => "A supported named public function binding is absent from the explicit head API".into(),
-                ChangeKind::RequiredParametersAdded => "The supported function's minimum positional argument count increased; references are potential impact, not proof of a failing call".into(),
-            },
-            kind,
-            before: export.clone(),
-            after: next.cloned(),
-            mapping: mapping.clone(),
-            reference_status: if candidates.len() == 1 {
-                Status::Resolved
-            } else {
-                Status::Ambiguous
-            },
-            reference_candidates: candidates,
-        }
+fn legacy_status(status: ResolutionStatus) -> Status {
+    match status {
+        ResolutionStatus::Resolved => Status::Resolved,
+        ResolutionStatus::Ambiguous => Status::Ambiguous,
+        ResolutionStatus::Unsupported => Status::Unsupported,
+        ResolutionStatus::Missing | ResolutionStatus::Unresolved => Status::Missing,
+    }
 }
