@@ -1,0 +1,227 @@
+{
+  "format": "ripplemap.go-tool-evidence",
+  "format_version": 1,
+  "repository": "library-head",
+  "commit": "24409c6ac0d634cef1f99bbe0fd61ecd66a51996",
+  "package_root": "library-head",
+  "go_version": "go version go1.27.3 darwin/arm64",
+  "collected_at": "2026-12-03T17:22:39.788397Z",
+  "configuration": {
+    "CGO_ENABLED": "0",
+    "GOARCH": "arm64",
+    "GOCACHE": "$WORK/cache",
+    "GOENV": "off",
+    "GOEXPERIMENT": "",
+    "GOFLAGS": "-mod=readonly",
+    "GOMODCACHE": "$WORK/modules",
+    "GONOPROXY": "",
+    "GONOSUMDB": "",
+    "GOOS": "darwin",
+    "GOPACKAGESDRIVER": "off",
+    "GOPRIVATE": "",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOTOOLCHAIN": "local",
+    "GOWORK": "off",
+    "HTTPS_PROXY": "http://127.0.0.1:0",
+    "HTTP_PROXY": "http://127.0.0.1:0",
+    "NO_PROXY": "",
+    "PATH": "/opt/homebrew/Cellar/go/1.27.3/libexec/bin:/usr/bin:/bin",
+    "TEST_TELEMETRY_DIR": "$WORK/telemetry"
+  },
+  "files": [
+    {
+      "path": "api.go",
+      "sha256": "ea77b3e407f7ed9bcd17f612d1223b436f1ca2f75cca5e1c436ceaf772e1b06c"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "988ab6228d652956e223843782ca66ff1453e59d4382c0dcb71104ab4d20dc77"
+    },
+    {
+      "path": "optional.go",
+      "sha256": "d96c84e8ce160c301b92aaf23427bbb3e80f9225a119304871be5f9a9998be16"
+    }
+  ],
+  "manifest": {
+    "Module": {
+      "Path": "example.com/ripplemap/library"
+    },
+    "Go": "1.26.0",
+    "Require": null,
+    "Replace": null,
+    "Exclude": null,
+    "Retract": null
+  },
+  "modules": [
+    {
+      "Path": "example.com/ripplemap/library",
+      "Version": null,
+      "Main": true,
+      "Indirect": false,
+      "Replace": null,
+      "Error": null
+    }
+  ],
+  "exports": [
+    {
+      "name": "Retained",
+      "path": "api.go",
+      "line": 6,
+      "column": 6,
+      "end_column": 14,
+      "signature": "func(value int) int"
+    }
+  ],
+  "executions": [
+    {
+      "command": [
+        "/opt/homebrew/Cellar/go/1.27.3/libexec/bin/go",
+        "version"
+      ],
+      "cwd": "$WORK",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOARCH": "arm64",
+        "GOCACHE": "$WORK/cache",
+        "GOENV": "off",
+        "GOEXPERIMENT": "",
+        "GOFLAGS": "-mod=readonly",
+        "GOMODCACHE": "$WORK/modules",
+        "GONOPROXY": "",
+        "GONOSUMDB": "",
+        "GOOS": "darwin",
+        "GOPACKAGESDRIVER": "off",
+        "GOPRIVATE": "",
+        "GOPROXY": "off",
+        "GOSUMDB": "off",
+        "GOTOOLCHAIN": "local",
+        "GOWORK": "off",
+        "HTTPS_PROXY": "http://127.0.0.1:0",
+        "HTTP_PROXY": "http://127.0.0.1:0",
+        "NO_PROXY": "",
+        "PATH": "/opt/homebrew/Cellar/go/1.27.3/libexec/bin:/usr/bin:/bin",
+        "TEST_TELEMETRY_DIR": "$WORK/telemetry"
+      },
+      "tool_version": null,
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "stdout": "go version go1.27.3 darwin/arm64\n",
+      "stderr": "",
+      "failure": null
+    },
+    {
+      "command": [
+        "/opt/homebrew/Cellar/go/1.27.3/libexec/bin/go",
+        "mod",
+        "edit",
+        "-json"
+      ],
+      "cwd": "$WORK",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOARCH": "arm64",
+        "GOCACHE": "$WORK/cache",
+        "GOENV": "off",
+        "GOEXPERIMENT": "",
+        "GOFLAGS": "-mod=readonly",
+        "GOMODCACHE": "$WORK/modules",
+        "GONOPROXY": "",
+        "GONOSUMDB": "",
+        "GOOS": "darwin",
+        "GOPACKAGESDRIVER": "off",
+        "GOPRIVATE": "",
+        "GOPROXY": "off",
+        "GOSUMDB": "off",
+        "GOTOOLCHAIN": "local",
+        "GOWORK": "off",
+        "HTTPS_PROXY": "http://127.0.0.1:0",
+        "HTTP_PROXY": "http://127.0.0.1:0",
+        "NO_PROXY": "",
+        "PATH": "/opt/homebrew/Cellar/go/1.27.3/libexec/bin:/usr/bin:/bin",
+        "TEST_TELEMETRY_DIR": "$WORK/telemetry"
+      },
+      "tool_version": "go version go1.27.3 darwin/arm64",
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "stdout": "{\n\t\"Module\": {\n\t\t\"Path\": \"example.com/ripplemap/library\"\n\t},\n\t\"Go\": \"1.26.0\"\n}\n",
+      "stderr": "",
+      "failure": null
+    },
+    {
+      "command": [
+        "/opt/homebrew/Cellar/go/1.27.3/libexec/bin/go",
+        "list",
+        "-m",
+        "-json",
+        "all"
+      ],
+      "cwd": "$WORK",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOARCH": "arm64",
+        "GOCACHE": "$WORK/cache",
+        "GOENV": "off",
+        "GOEXPERIMENT": "",
+        "GOFLAGS": "-mod=readonly",
+        "GOMODCACHE": "$WORK/modules",
+        "GONOPROXY": "",
+        "GONOSUMDB": "",
+        "GOOS": "darwin",
+        "GOPACKAGESDRIVER": "off",
+        "GOPRIVATE": "",
+        "GOPROXY": "off",
+        "GOSUMDB": "off",
+        "GOTOOLCHAIN": "local",
+        "GOWORK": "off",
+        "HTTPS_PROXY": "http://127.0.0.1:0",
+        "HTTP_PROXY": "http://127.0.0.1:0",
+        "NO_PROXY": "",
+        "PATH": "/opt/homebrew/Cellar/go/1.27.3/libexec/bin:/usr/bin:/bin",
+        "TEST_TELEMETRY_DIR": "$WORK/telemetry"
+      },
+      "tool_version": "go version go1.27.3 darwin/arm64",
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "stdout": "{\n\t\"Path\": \"example.com/ripplemap/library\",\n\t\"Main\": true,\n\t\"Dir\": \"$WORK\",\n\t\"GoMod\": \"$WORK/go.mod\",\n\t\"GoVersion\": \"1.26.0\"\n}\n",
+      "stderr": "",
+      "failure": null
+    },
+    {
+      "command": [
+        "$ACCEPTANCE_WORK/go-exports"
+      ],
+      "cwd": "$WORK",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOARCH": "arm64",
+        "GOCACHE": "$WORK/cache",
+        "GOENV": "off",
+        "GOEXPERIMENT": "",
+        "GOFLAGS": "-mod=readonly",
+        "GOMODCACHE": "$WORK/modules",
+        "GONOPROXY": "",
+        "GONOSUMDB": "",
+        "GOOS": "darwin",
+        "GOPACKAGESDRIVER": "off",
+        "GOPRIVATE": "",
+        "GOPROXY": "off",
+        "GOSUMDB": "off",
+        "GOTOOLCHAIN": "local",
+        "GOWORK": "off",
+        "HTTPS_PROXY": "http://127.0.0.1:0",
+        "HTTP_PROXY": "http://127.0.0.1:0",
+        "NO_PROXY": "",
+        "PATH": "/opt/homebrew/Cellar/go/1.27.3/libexec/bin:/usr/bin:/bin",
+        "TEST_TELEMETRY_DIR": "$WORK/telemetry"
+      },
+      "tool_version": "go version go1.27.3 darwin/arm64",
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "stdout": "[{\"name\":\"Retained\",\"path\":\"api.go\",\"line\":6,\"column\":6,\"end_column\":14,\"signature\":\"func(value int) int\"}]\n",
+      "stderr": "",
+      "failure": null
+    }
+  ],
+  "gaps": []
+}

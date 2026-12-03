@@ -71,7 +71,7 @@ def save(work, result):
     result["generated_at"] = datetime.now(timezone.utc).isoformat()
     paths = ["fixtures/go/library-base", "fixtures/go/library-head", "fixtures/go/consumer", "scripts/go"]
     result["source_commit"] = source_commit(ROOT, paths)
-    result["inputs"] = {str(path.relative_to(ROOT)): digest(path) for path in sorted(FIXTURE.rglob("*")) if path.is_file() and "evidence" not in path.parts}
+    result["inputs"] = {str(path.relative_to(ROOT)): digest(path) for path in sorted(FIXTURE.rglob("*")) if path.is_file() and (path.suffix == ".go" or path.name in ["go.mod", "go.sum"])}
     result["inputs"].update({str(path.relative_to(ROOT)): digest(path) for path in sorted((ROOT / "scripts/go").iterdir()) if path.suffix in [".py", ".go"]})
     result["artifacts"] = {path.name: digest(path) for path in sorted(artifact_dir.iterdir()) if path.name != "provenance.json"}
     write_json(artifact_dir / "provenance.json", result)

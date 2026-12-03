@@ -7,6 +7,8 @@ use crate::repository::Revision;
 #[serde(rename_all = "kebab-case")]
 pub enum Adapter {
     TypescriptNpm,
+    #[serde(rename = "go-modules")]
+    GoModules,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -25,6 +27,7 @@ impl Adapter {
     pub fn id(self) -> &'static str {
         match self {
             Self::TypescriptNpm => "typescript-npm",
+            Self::GoModules => "go-modules",
         }
     }
 
@@ -34,6 +37,9 @@ impl Adapter {
     pub fn inspect_dependencies(self, revision: &Revision) -> Result<crate::npm::EvidenceSet> {
         match self {
             Self::TypescriptNpm => super::typescript::npm::inspect(revision),
+            Self::GoModules => bail!(
+                "Go dependency inspection requires explicit tool evidence; use the version-two workflow"
+            ),
         }
     }
 
@@ -43,7 +49,8 @@ impl Adapter {
     pub fn from_id(id: &str) -> Result<Self> {
         match id {
             "typescript-npm" => Ok(Self::TypescriptNpm),
-            _ => bail!("unsupported adapter {id:?}; available: typescript-npm"),
+            "go-modules" => Ok(Self::GoModules),
+            _ => bail!("unsupported adapter {id:?}; available: typescript-npm, go-modules"),
         }
     }
 }
@@ -54,6 +61,7 @@ impl Adapter {
 pub fn for_ecosystem(ecosystem: &str) -> Result<Adapter> {
     match ecosystem {
         "npm" => Ok(Adapter::TypescriptNpm),
+        "gomod" => Ok(Adapter::GoModules),
         _ => bail!("unsupported package ecosystem {ecosystem:?}; available: npm"),
     }
 }
@@ -62,22 +70,24 @@ pub fn for_ecosystem(ecosystem: &str) -> Result<Adapter> {
  * Detect only committed package markers at the explicitly selected package root.
  */
 pub fn detect(revision: &Revision) -> Result<Selection> {
-    let path = if revision.prefix.is_empty() {
-        "package.json".into()
-    } else {
-        format!("{}/package.json", revision.prefix)
+    let path = |name: &str| {
+        if revision.prefix.is_empty() {
+            name.into()
+        } else {
+            format!("{}/{name}", revision.prefix)
+        }
     };
+    let npm = revision.read(&path("package.json"))?.is_some();
+    let go = revision.read(&path("go.mod"))?.is_some();
     ensure!(
-        revision.read(&path)?.is_some(),
-        "no supported package marker at {:?}; select a package root containing package.json or configure an adapter explicitly",
+        npm != go,
+        "select exactly one supported package marker at {:?}, or configure an adapter explicitly",
         revision.prefix
     );
     Ok(Selection {
-        format_version: 1,
-        adapter: Adapter::TypescriptNpm,
-        package_root: revision.prefix.clone(),
-        commit: revision.commit().into(),
-        reason: "Committed package.json selects npm inspection; TypeScript/API/compiler support remains conditional on its own inputs".into(),
+        format_version: 1, adapter: if go { Adapter::GoModules } else { Adapter::TypescriptNpm },
+        package_root: revision.prefix.clone(), commit: revision.commit().into(),
+        reason: if go { "Committed go.mod selects Go module inspection; replacements/workspaces and unsupported evidence remain explicit" } else { "Committed package.json selects npm inspection; TypeScript/API/compiler support remains conditional on its own inputs" }.into(),
     })
 }
 

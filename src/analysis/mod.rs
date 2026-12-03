@@ -7,3 +7,7 @@ mod model;
 mod run;
 pub use model::{Consumer, ConsumerManifest, Coverage, Finding, Options, Report, SavedRun};
 pub use run::analyze;
+mod bindings;
+pub use bindings::{BindingComparison, BindingIssue, compare_bindings};
+pub mod common;
+mod references;

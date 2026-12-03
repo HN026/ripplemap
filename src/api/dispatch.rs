@@ -17,6 +17,7 @@ pub fn bind(
     declarations: &Snapshot,
 ) -> Result<ApiSnapshot> {
     match adapters::for_ecosystem(&evidence.package.manager)? {
+        Adapter::GoModules => anyhow::bail!("Go APIs use the version-two artifact workflow"),
         Adapter::TypescriptNpm => typescript::api::bind(store, evidence, producer, declarations),
     }
 }
@@ -26,6 +27,7 @@ pub fn bind(
  */
 pub fn validate(store: &Store, api: &ApiSnapshot) -> Result<()> {
     match adapters::for_ecosystem(&api.evidence.package.manager)? {
+        Adapter::GoModules => anyhow::bail!("Go APIs use the version-two artifact workflow"),
         Adapter::TypescriptNpm => typescript::api::validate(store, api),
     }
 }
@@ -64,6 +66,7 @@ pub fn resolve(
     limit: u32,
 ) -> Result<Resolution> {
     match adapters::for_ecosystem(&api.evidence.package.manager)? {
+        Adapter::GoModules => anyhow::bail!("Go APIs use the version-two artifact workflow"),
         Adapter::TypescriptNpm => typescript::api::resolve(store, api, consumer, symbol, limit),
     }
 }
@@ -73,6 +76,7 @@ pub fn resolve(
  */
 pub fn bridge(store: &Store, base: &ApiSnapshot, head: &ApiSnapshot, name: &str) -> Result<Bridge> {
     match adapters::for_ecosystem(&base.evidence.package.manager)? {
+        Adapter::GoModules => anyhow::bail!("Go APIs use the version-two artifact workflow"),
         Adapter::TypescriptNpm => typescript::api::bridge(store, base, head, name),
     }
 }

@@ -18,6 +18,9 @@ impl Adapter {
         coverage: &mut crate::analysis::Coverage,
     ) -> Result<()> {
         match self {
+            Self::GoModules => {
+                anyhow::bail!("Go APIs require the explicit version-two common artifact")
+            }
             Self::TypescriptNpm => {
                 typescript::coverage::count_references(store, api, snapshot_id, coverage)
             }
@@ -29,6 +32,9 @@ impl Adapter {
      */
     pub fn public_api(self, api: &api::ApiSnapshot) -> Result<super::PublicApi> {
         match self {
+            Self::GoModules => {
+                anyhow::bail!("Go APIs require the explicit version-two common artifact")
+            }
             Self::TypescriptNpm => typescript::public_api(api),
         }
     }
@@ -43,6 +49,8 @@ impl Adapter {
         head_source: &str,
     ) -> std::result::Result<Option<ApiChange>, String> {
         match self {
+            Self::GoModules => super::gomod::changes::classify(before, after, head_source)
+                .map_err(|e| e.to_string()),
             Self::TypescriptNpm => typescript::classify(before, after, head_source)
                 .map_err(|reason| reason.to_string()),
         }
@@ -58,6 +66,7 @@ impl Adapter {
         change: ApiChange,
     ) -> Result<Change> {
         match self {
+            Self::GoModules => anyhow::bail!("Go changes use the version-two common report"),
             Self::TypescriptNpm => typescript::changes::legacy_change(base, head, change),
         }
     }

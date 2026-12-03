@@ -51,8 +51,25 @@ pub(super) enum Runs {
  * Load explicit analysis inputs, invoke the shared engine, and emit its outcome.
  */
 pub(super) fn run(database: &Path, args: Analyze) -> Result<ExitCode> {
-    let base = api::files::read(&args.base)?;
-    let head = api::files::read(&args.head)?;
+    let base: serde_json::Value = api::files::read(&args.base)?;
+    let head: serde_json::Value = api::files::read(&args.head)?;
+    if base.get("format").is_some() || head.get("format").is_some() {
+        let mut store = Store::open(database)?;
+        let run = analysis::common::analyze(
+            &mut store,
+            serde_json::from_value(base)?,
+            serde_json::from_value(head)?,
+            api::files::read(&args.consumers)?,
+            Options {
+                limit: args.limit,
+                max_index_age_days: args.max_index_age_days,
+            },
+        )?;
+        report::common::analysis(&mut io::stdout().lock(), &run, args.json)?;
+        return Ok(ExitCode::from(run.exit_code()));
+    }
+    let base = serde_json::from_value(base)?;
+    let head = serde_json::from_value(head)?;
     let consumers = api::files::read(&args.consumers)?;
     let mut store = Store::open(database)?;
     let result = analysis::analyze(
@@ -76,7 +93,7 @@ pub(super) fn runs(database: &Path, command: Runs) -> Result<()> {
     let store = Store::open_read_only(database)?;
     match command {
         Runs::Show { id, json } => {
-            report::analysis::write(&mut io::stdout().lock(), &store.analysis_run(id)?, json)
+            report::common::saved(&mut io::stdout().lock(), id, store.run_record(id)?, json)
         }
         Runs::List { json, limit } => {
             let runs = store.analysis_runs(limit)?;

@@ -18,6 +18,9 @@ impl Adapter {
         revision: &Revision,
     ) -> Result<crate::evidence::EvidenceArtifact> {
         match self {
+            Self::GoModules => {
+                anyhow::bail!("Go health/dependencies use version-two evidence and reports")
+            }
             Self::TypescriptNpm => typescript::health_evidence(report, dependencies, revision),
         }
     }
@@ -31,6 +34,9 @@ impl Adapter {
         revision: &Revision,
     ) -> Result<crate::evidence::EvidenceArtifact> {
         match self {
+            Self::GoModules => {
+                anyhow::bail!("Go health/dependencies use version-two evidence and reports")
+            }
             Self::TypescriptNpm => typescript::dependency_evidence(report, revision),
         }
     }
@@ -38,9 +44,15 @@ impl Adapter {
     /**
      * Attribute compiler findings using ecosystem-specific installation ambiguity rules.
      */
-    pub(crate) fn apply_dependency_findings(self, report: &mut Report) {
+    pub(crate) fn apply_dependency_findings(self, report: &mut Report) -> Result<()> {
         match self {
-            Self::TypescriptNpm => report.apply_dependency_findings(),
+            Self::GoModules => {
+                anyhow::bail!("Go health/dependencies use version-two evidence and reports")
+            }
+            Self::TypescriptNpm => {
+                report.apply_dependency_findings();
+                Ok(())
+            }
         }
     }
 
@@ -54,6 +66,9 @@ impl Adapter {
         options: &Options,
     ) -> Result<Report> {
         match self {
+            Self::GoModules => {
+                anyhow::bail!("Go health/dependencies use version-two evidence and reports")
+            }
             Self::TypescriptNpm => typescript::health::report(repository, commit, options),
         }
     }
@@ -68,6 +83,9 @@ impl Adapter {
         saved: &DependencyReport,
     ) -> Result<(crate::npm::EvidenceSet, Vec<Diagnostic>)> {
         match self {
+            Self::GoModules => {
+                anyhow::bail!("Go health/dependencies use version-two evidence and reports")
+            }
             Self::TypescriptNpm => typescript::health::consistency(store, revision, saved),
         }
     }
@@ -78,9 +96,12 @@ impl Adapter {
     pub(crate) fn dependency_health(
         self,
         evidence: &crate::npm::EvidenceSet,
-    ) -> Vec<DependencyResult> {
+    ) -> Result<Vec<DependencyResult>> {
         match self {
-            Self::TypescriptNpm => typescript::health::dependencies(evidence),
+            Self::GoModules => {
+                anyhow::bail!("Go health/dependencies use version-two evidence and reports")
+            }
+            Self::TypescriptNpm => Ok(typescript::health::dependencies(evidence)),
         }
     }
 
@@ -94,10 +115,14 @@ impl Adapter {
         saved: &DependencyReport,
         settings: &Compiler,
         report: &mut Report,
-    ) {
+    ) -> Result<()> {
         match self {
+            Self::GoModules => {
+                anyhow::bail!("Go health/dependencies use version-two evidence and reports")
+            }
             Self::TypescriptNpm => {
-                typescript::health::compiler_check(repository, revision, saved, settings, report)
+                typescript::health::compiler_check(repository, revision, saved, settings, report);
+                Ok(())
             }
         }
     }

@@ -4,8 +4,12 @@ impl Report {
     /**
      * Finalize full health outcomes before applying the display-only diagnostic limit.
      */
-    pub(super) fn finish(&mut self, adapter: crate::adapters::Adapter, limit: u32) {
-        adapter.apply_dependency_findings(self);
+    pub(super) fn finish(
+        &mut self,
+        adapter: crate::adapters::Adapter,
+        limit: u32,
+    ) -> anyhow::Result<()> {
+        adapter.apply_dependency_findings(self)?;
         self.status = self
             .diagnostics
             .iter()
@@ -14,6 +18,7 @@ impl Report {
             .max()
             .unwrap_or(Status::Unknown);
         self.limit_diagnostics(limit);
+        Ok(())
     }
 
     /**

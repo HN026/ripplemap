@@ -18,8 +18,16 @@ impl EvidenceArtifact {
      */
     pub fn validate(&self) -> Result<()> {
         ensure!(
-            self.format == FORMAT && self.format_version == FORMAT_VERSION,
+            self.format == FORMAT && matches!(self.format_version, 1 | 2),
             "unsupported repository evidence format/version"
+        );
+        ensure!(
+            self.format_version == 2
+                || self
+                    .bindings
+                    .iter()
+                    .all(|b| !matches!(b.signature, Some(SignatureEvidence::GoFunctionV1(_)))),
+            "Go signature evidence requires common format version 2"
         );
         let mut validation = Validation {
             sources: BTreeMap::new(),

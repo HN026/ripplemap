@@ -149,6 +149,10 @@ impl Validation<'_> {
             "binding requires its exact extraction source"
         );
         binding_identity(&binding.identity)?;
+        if let Some(SignatureEvidence::GoFunctionV1(signature)) = &binding.signature {
+            message(&signature.compiler_signature)?;
+        }
+
         resolution(binding.status, &binding.reason)?;
         for symbol in binding
             .producer_symbols

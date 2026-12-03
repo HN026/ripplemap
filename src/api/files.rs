@@ -8,8 +8,6 @@ use anyhow::{Context, Result, ensure};
 use serde::de::DeserializeOwned;
 use tempfile::NamedTempFile;
 
-use super::ApiSnapshot;
-
 /**
  * Decode a bounded required JSON artifact, rejecting missing or nonregular inputs.
  */
@@ -29,13 +27,15 @@ pub fn read<T: DeserializeOwned>(path: &Path) -> Result<T> {
 /**
  * Atomically replace an API artifact only after serialization and syncing succeed.
  */
-pub fn write(path: &Path, api: &ApiSnapshot) -> Result<()> {
+pub fn write<T: serde::Serialize>(path: &Path, api: &T) -> Result<()> {
     let parent = path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
+    let bytes = serde_json::to_vec_pretty(api)?;
+    ensure!(bytes.len() <= 8 * 1024 * 1024, "API artifact exceeds 8 MiB");
     let mut temporary = NamedTempFile::new_in(parent)?;
-    serde_json::to_writer_pretty(temporary.as_file_mut(), api)?;
+    temporary.as_file_mut().write_all(&bytes)?;
     writeln!(temporary)?;
     temporary.as_file().sync_all()?;
     temporary

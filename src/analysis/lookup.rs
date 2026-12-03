@@ -1,5 +1,5 @@
 use super::{Change, Coverage, Finding};
-use crate::{api::Status, impact, store::Store};
+use crate::{api::Status, store::Store};
 use anyhow::Result;
 use std::collections::BTreeSet;
 
@@ -51,30 +51,22 @@ fn one_change(
         references: vec![],
         truncated: false,
     };
-    let mut repositories = BTreeSet::new();
-    for evidence in coverage {
-        let Some(snapshot) = &evidence.snapshot else {
-            continue;
-        };
-        for symbol in &change.mapping.declaration_symbols {
-            let usages =
-                impact::usages_in_snapshot(store, symbol, (*remaining as u32).max(1), snapshot)?;
-            if usages.total_references > 0 {
-                repositories.insert(snapshot.repository.clone());
-            }
-            if ambiguous {
-                finding.candidate_references += usages.total_references;
-            } else {
-                finding.observed_references += usages.total_references;
-            }
-            let shown = usages
-                .references
-                .into_iter()
-                .take(*remaining)
-                .collect::<Vec<_>>();
-            *remaining -= shown.len();
-            finding.references.extend(shown);
-        }
+    let snapshots = coverage
+        .iter()
+        .filter_map(|e| e.snapshot.clone())
+        .collect::<Vec<_>>();
+    let matches = super::references::exact(
+        store,
+        &change.mapping.declaration_symbols,
+        &snapshots,
+        remaining,
+    )?;
+    let repositories = matches.repositories;
+    finding.references = matches.references;
+    if ambiguous {
+        finding.candidate_references = matches.total;
+    } else {
+        finding.observed_references = matches.total;
     }
     finding.truncated = finding.observed_references + finding.candidate_references
         > finding.references.len() as i64;

@@ -300,7 +300,7 @@ fn identity_and_capability_validation_never_silently_promotes_missing_evidence()
         HealthStatus::Unknown
     );
     let mut malformed = original.clone();
-    malformed.format_version = 2;
+    malformed.format_version = 3;
     assert!(malformed.validate().is_err());
     malformed = original.clone();
     malformed.sources.push(malformed.sources[0].clone());

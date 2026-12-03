@@ -1,0 +1,197 @@
+{
+  "format": "ripplemap.go-tool-evidence",
+  "format_version": 1,
+  "repository": "consumer",
+  "commit": "24409c6ac0d634cef1f99bbe0fd61ecd66a51996",
+  "package_root": "consumer",
+  "go_version": "go version go1.27.3 darwin/arm64",
+  "collected_at": "2026-12-03T17:22:41.686894Z",
+  "configuration": {
+    "CGO_ENABLED": "0",
+    "GOARCH": "arm64",
+    "GOCACHE": "$WORK/cache",
+    "GOENV": "off",
+    "GOEXPERIMENT": "",
+    "GOFLAGS": "-mod=readonly",
+    "GOMODCACHE": "$ACCEPTANCE_WORK/mod",
+    "GONOPROXY": "",
+    "GONOSUMDB": "",
+    "GOOS": "darwin",
+    "GOPACKAGESDRIVER": "off",
+    "GOPRIVATE": "",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOTOOLCHAIN": "local",
+    "GOWORK": "off",
+    "HTTPS_PROXY": "http://127.0.0.1:0",
+    "HTTP_PROXY": "http://127.0.0.1:0",
+    "NO_PROXY": "",
+    "PATH": "/opt/homebrew/Cellar/go/1.27.3/libexec/bin:/usr/bin:/bin",
+    "TEST_TELEMETRY_DIR": "$WORK/telemetry"
+  },
+  "files": [
+    {
+      "path": "consumer.go",
+      "sha256": "b0021edd0b0a578c72976b894e3cf39505ddd8bd6a37bf204d211c82227f352f"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "d5cc454682ee82864e5398c22b0f025e09c53b03926ee1cad509d5b379b5faf0"
+    },
+    {
+      "path": "go.sum",
+      "sha256": "c5333a47635c4a5742dd6e53dcc2dea1cf47681bb387add08fe613e10f179cfd"
+    }
+  ],
+  "manifest": {
+    "Module": {
+      "Path": "example.com/ripplemap/consumer"
+    },
+    "Go": "1.26.0",
+    "Require": [
+      {
+        "Path": "example.com/ripplemap/library",
+        "Version": "v1.0.0",
+        "Indirect": false
+      }
+    ],
+    "Replace": null,
+    "Exclude": null,
+    "Retract": null
+  },
+  "modules": [
+    {
+      "Path": "example.com/ripplemap/consumer",
+      "Version": null,
+      "Main": true,
+      "Indirect": false,
+      "Replace": null,
+      "Error": null
+    },
+    {
+      "Path": "example.com/ripplemap/library",
+      "Version": "v1.0.0",
+      "Main": false,
+      "Indirect": false,
+      "Replace": null,
+      "Error": null
+    }
+  ],
+  "exports": null,
+  "executions": [
+    {
+      "command": [
+        "/opt/homebrew/Cellar/go/1.27.3/libexec/bin/go",
+        "version"
+      ],
+      "cwd": "$WORK",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOARCH": "arm64",
+        "GOCACHE": "$WORK/cache",
+        "GOENV": "off",
+        "GOEXPERIMENT": "",
+        "GOFLAGS": "-mod=readonly",
+        "GOMODCACHE": "$ACCEPTANCE_WORK/mod",
+        "GONOPROXY": "",
+        "GONOSUMDB": "",
+        "GOOS": "darwin",
+        "GOPACKAGESDRIVER": "off",
+        "GOPRIVATE": "",
+        "GOPROXY": "off",
+        "GOSUMDB": "off",
+        "GOTOOLCHAIN": "local",
+        "GOWORK": "off",
+        "HTTPS_PROXY": "http://127.0.0.1:0",
+        "HTTP_PROXY": "http://127.0.0.1:0",
+        "NO_PROXY": "",
+        "PATH": "/opt/homebrew/Cellar/go/1.27.3/libexec/bin:/usr/bin:/bin",
+        "TEST_TELEMETRY_DIR": "$WORK/telemetry"
+      },
+      "tool_version": null,
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "stdout": "go version go1.27.3 darwin/arm64\n",
+      "stderr": "",
+      "failure": null
+    },
+    {
+      "command": [
+        "/opt/homebrew/Cellar/go/1.27.3/libexec/bin/go",
+        "mod",
+        "edit",
+        "-json"
+      ],
+      "cwd": "$WORK",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOARCH": "arm64",
+        "GOCACHE": "$WORK/cache",
+        "GOENV": "off",
+        "GOEXPERIMENT": "",
+        "GOFLAGS": "-mod=readonly",
+        "GOMODCACHE": "$ACCEPTANCE_WORK/mod",
+        "GONOPROXY": "",
+        "GONOSUMDB": "",
+        "GOOS": "darwin",
+        "GOPACKAGESDRIVER": "off",
+        "GOPRIVATE": "",
+        "GOPROXY": "off",
+        "GOSUMDB": "off",
+        "GOTOOLCHAIN": "local",
+        "GOWORK": "off",
+        "HTTPS_PROXY": "http://127.0.0.1:0",
+        "HTTP_PROXY": "http://127.0.0.1:0",
+        "NO_PROXY": "",
+        "PATH": "/opt/homebrew/Cellar/go/1.27.3/libexec/bin:/usr/bin:/bin",
+        "TEST_TELEMETRY_DIR": "$WORK/telemetry"
+      },
+      "tool_version": "go version go1.27.3 darwin/arm64",
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "stdout": "{\n\t\"Module\": {\n\t\t\"Path\": \"example.com/ripplemap/consumer\"\n\t},\n\t\"Go\": \"1.26.0\",\n\t\"Require\": [\n\t\t{\n\t\t\t\"Path\": \"example.com/ripplemap/library\",\n\t\t\t\"Version\": \"v1.0.0\"\n\t\t}\n\t]\n}\n",
+      "stderr": "",
+      "failure": null
+    },
+    {
+      "command": [
+        "/opt/homebrew/Cellar/go/1.27.3/libexec/bin/go",
+        "list",
+        "-m",
+        "-json",
+        "all"
+      ],
+      "cwd": "$WORK",
+      "environment": {
+        "CGO_ENABLED": "0",
+        "GOARCH": "arm64",
+        "GOCACHE": "$WORK/cache",
+        "GOENV": "off",
+        "GOEXPERIMENT": "",
+        "GOFLAGS": "-mod=readonly",
+        "GOMODCACHE": "$ACCEPTANCE_WORK/mod",
+        "GONOPROXY": "",
+        "GONOSUMDB": "",
+        "GOOS": "darwin",
+        "GOPACKAGESDRIVER": "off",
+        "GOPRIVATE": "",
+        "GOPROXY": "off",
+        "GOSUMDB": "off",
+        "GOTOOLCHAIN": "local",
+        "GOWORK": "off",
+        "HTTPS_PROXY": "http://127.0.0.1:0",
+        "HTTP_PROXY": "http://127.0.0.1:0",
+        "NO_PROXY": "",
+        "PATH": "/opt/homebrew/Cellar/go/1.27.3/libexec/bin:/usr/bin:/bin",
+        "TEST_TELEMETRY_DIR": "$WORK/telemetry"
+      },
+      "tool_version": "go version go1.27.3 darwin/arm64",
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "stdout": "{\n\t\"Path\": \"example.com/ripplemap/consumer\",\n\t\"Main\": true,\n\t\"Dir\": \"$WORK\",\n\t\"GoMod\": \"$WORK/go.mod\",\n\t\"GoVersion\": \"1.26.0\"\n}\n{\n\t\"Path\": \"example.com/ripplemap/library\",\n\t\"Version\": \"v1.0.0\",\n\t\"Time\": \"2026-12-03T00:00:00Z\",\n\t\"Dir\": \"$ACCEPTANCE_WORK/mod/example.com/ripplemap/library@v1.0.0\",\n\t\"GoMod\": \"$ACCEPTANCE_WORK/mod/cache/download/example.com/ripplemap/library/@v/v1.0.0.mod\",\n\t\"GoVersion\": \"1.26.0\",\n\t\"Sum\": \"h1:BAFIUp/s779hz0wDcZZ1EgnXmxlgRYsbeOHxsOvW6Ig=\",\n\t\"GoModSum\": \"h1:TJe1DVCBw5LxREPdPdrEZzfA//OB4nbkfGhx+kdyp7A=\"\n}\n",
+      "stderr": "",
+      "failure": null
+    }
+  ],
+  "gaps": []
+}

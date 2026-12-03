@@ -1,3 +1,4 @@
+mod extract;
 use std::{
     io,
     path::{Path, PathBuf},
@@ -5,31 +6,12 @@ use std::{
 
 use anyhow::Result;
 use clap::Subcommand;
-use ripplemap::{api, impact, report, repository::RepositoryManifest, store::Store};
+use ripplemap::{api, impact, report, store::Store};
 
 #[derive(Subcommand)]
 pub(super) enum Command {
-    /// Verify declarations from an exact Git revision and bind public exports to SCIP definitions.
-    Extract {
-        #[arg(long, default_value = "ripplemap.json")]
-        manifest: PathBuf,
-        #[arg(long)]
-        repository: String,
-        #[arg(long)]
-        commit: String,
-        #[arg(long)]
-        declarations_repository: String,
-        #[arg(long)]
-        source_entry: String,
-        /// Trusted compiler-helper file; runs explicitly, never an indexer or project script.
-        #[arg(long)]
-        helper: PathBuf,
-        #[arg(long, default_value = "node")]
-        node: PathBuf,
-        /// Atomically written only after extraction and validation succeed.
-        #[arg(long)]
-        output: PathBuf,
-    },
+    /// Extract explicitly selected public API compiler evidence.
+    Extract(Box<extract::Extract>),
     /// Map an exact consumer declaration symbol through an API artifact.
     Resolve {
         #[arg(long)]
@@ -64,34 +46,7 @@ pub(super) enum Command {
 pub(super) fn run(database: &Path, command: Command) -> Result<()> {
     let store = Store::open_read_only(database)?;
     match command {
-        Command::Extract {
-            manifest,
-            repository,
-            commit,
-            declarations_repository,
-            source_entry,
-            helper,
-            node,
-            output,
-        } => {
-            let manifest = RepositoryManifest::load(&manifest)?;
-            let repository = manifest.repository(&repository)?;
-            let snapshot = api::extract(
-                &store,
-                repository,
-                &commit,
-                &declarations_repository,
-                &source_entry,
-                &node,
-                &helper,
-            )?;
-            api::files::write(&output, &snapshot)?;
-            eprintln!(
-                "Wrote API evidence to {} ({} public export records).",
-                output.display(),
-                snapshot.mappings.len()
-            );
-        }
+        Command::Extract(args) => extract::run(&store, *args)?,
         Command::Resolve {
             api: path,
             consumer_repository,
@@ -100,7 +55,28 @@ pub(super) fn run(database: &Path, command: Command) -> Result<()> {
             json,
             limit,
         } => {
-            let snapshot: api::ApiSnapshot = api::files::read(&path)?;
+            let value: serde_json::Value = api::files::read(&path)?;
+            if value.get("format").is_some() {
+                let consumer = store.snapshot(&consumer_repository, &consumer_commit)?;
+                let resolved = api::resolve_common(
+                    &store,
+                    &serde_json::from_value(value)?,
+                    &consumer,
+                    &symbol,
+                    limit,
+                )?;
+                if json {
+                    serde_json::to_writer_pretty(&mut io::stdout().lock(), &resolved)?;
+                    println!();
+                } else {
+                    println!("{:?}: {}", resolved.status, resolved.explanation);
+                    if let Some(usages) = resolved.usages {
+                        report::usages(&mut io::stdout().lock(), &usages, false)?;
+                    }
+                }
+                return Ok(());
+            }
+            let snapshot: api::ApiSnapshot = serde_json::from_value(value)?;
             let consumer = store.snapshot(&consumer_repository, &consumer_commit)?;
             let resolution = api::resolve(&store, &snapshot, &consumer, &symbol, limit)?;
             report::api::resolution(&mut io::stdout().lock(), &resolution, json)?;
@@ -111,8 +87,25 @@ pub(super) fn run(database: &Path, command: Command) -> Result<()> {
             export,
             json,
         } => {
-            let base = api::files::read(&base)?;
-            let head = api::files::read(&head)?;
+            let before: serde_json::Value = api::files::read(&base)?;
+            let after: serde_json::Value = api::files::read(&head)?;
+            if before.get("format").is_some() || after.get("format").is_some() {
+                let bridged = api::bridge_common(
+                    &store,
+                    &serde_json::from_value(before)?,
+                    &serde_json::from_value(after)?,
+                    &export,
+                )?;
+                if json {
+                    serde_json::to_writer_pretty(&mut io::stdout().lock(), &bridged)?;
+                    println!();
+                } else {
+                    println!("{}: {}", bridged["status"], bridged["explanation"]);
+                }
+                return Ok(());
+            }
+            let base = serde_json::from_value(before)?;
+            let head = serde_json::from_value(after)?;
             let bridge = api::bridge(&store, &base, &head, &export)?;
             report::api::bridge(&mut io::stdout().lock(), &bridge, json)?;
         }

@@ -1,0 +1,16 @@
+{
+  "generator": "python3 scripts/check-go-cli.py --record",
+  "input_commit": "24409c6ac0d634cef1f99bbe0fd61ecd66a51996",
+  "generated_at": "2026-12-03T17:22:50.436148+00:00",
+  "note": "Real tool records from disposable copies; tests reattest identical copied file hashes to their isolated Git revision. Bad semantics are intentionally stale fault-injected evidence.",
+  "artifacts": {
+    "bad-build.json": "9f7c793e306ccb65c7c58affa674acd903687f7d8911b2b08aefbebf5f443109",
+    "bad-go.sum": "18da9db521add87b4a36f28f4e309d04c7b5d0d3cf99240a9ae46d4292ff137e",
+    "bad.json": "c739b15ef6e27116ae8d57c42dea8fa0a2ec53ec08af49bfbac04e8de6edaaa3",
+    "consumer-build.json": "4b4156090888cdb52a993efc1764638df6191866ccb3ff540f2d6d7d81024e65",
+    "consumer.json": "f764fdd6e1ef05e1cd83495eca1d4ac9a24a9a29d43eaca67ab02590715938b0",
+    "library-base.json": "08679aa775d35a61866fa3d60ba2d00a42776b950d3b0f5812e1d00c86bdea2b",
+    "library-head.json": "4fd03dbc5a65f5f319f851eac846569edf42c1b1037950b3b74b0304683d3a82",
+    "unsupported.json": "649940492cb54a3486062989be82cef818f21456e32a17ad7f4ca5a09d1a9557"
+  }
+}

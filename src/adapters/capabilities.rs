@@ -23,5 +23,8 @@ pub fn capabilities() -> Vec<CapabilityReport> {
             "Index generation is an explicit external step. No installation or helper execution occurs during detection or capability reporting.".into(),
             "Legacy dependency/API/health formats and saved analyses keep their recorded TypeScript/npm semantics.".into(),
         ],
+    }, CapabilityReport {
+        format_version: 1, adapter: Adapter::GoModules, capabilities: super::gomod::capabilities(),
+        notes: vec!["Scoped Go modules support uses explicit common format version 2; index generation is external".into(), "Unsupported layouts remain unknown, not equivalent published identities".into()],
     }]
 }

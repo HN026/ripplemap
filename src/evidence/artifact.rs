@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 pub const FORMAT: &str = "ripplemap.repository-evidence";
 pub const FORMAT_VERSION: u32 = 1;
+pub const LATEST_FORMAT_VERSION: u32 = 2;
 const MAX_JSON_BYTES: usize = 8 * 1024 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

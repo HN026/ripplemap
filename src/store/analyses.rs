@@ -96,9 +96,9 @@ impl Store {
         let mut statement = self.connection.prepare(
             "SELECT id, json_extract(report_json, '$.evaluated_at'),
              json_extract(report_json, '$.analysis_version'),
-             json_extract(report_json, '$.base.evidence.package.name'),
-             json_extract(report_json, '$.observed_repositories'),
-             json_extract(report_json, '$.candidate_repositories')
+             coalesce(json_extract(report_json, '$.base.evidence.package.name'),json_extract(report_json, '$.package.name'),'unknown'),
+             coalesce(json_extract(report_json, '$.observed_repositories'),0),
+             coalesce(json_extract(report_json, '$.candidate_repositories'),0)
              FROM analysis_runs ORDER BY id DESC LIMIT ?1",
         )?;
         Ok(statement

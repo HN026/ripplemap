@@ -1,12 +1,10 @@
-use std::collections::BTreeMap;
-
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 
 use crate::{
     adapters,
     api::{ApiSnapshot, Export, Mapping, Status},
-    evidence::{PublicBinding, ResolutionStatus},
+    evidence::ResolutionStatus,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -59,91 +57,29 @@ pub fn compare(base: &ApiSnapshot, head: &ApiSnapshot) -> Result<Comparison> {
             && before.entrypoint == after.entrypoint,
         "base/head must describe the same package and public entry point"
     );
-    let next: BTreeMap<_, _> = after
-        .bindings
-        .iter()
-        .map(|b| (&b.identity.name, b))
-        .collect();
-    let mut result = Comparison {
-        changes: vec![],
-        issues: vec![],
-        retained_exports: vec![],
-    };
-    for binding in &before.bindings {
-        compare_binding(
-            adapter,
-            base,
-            head,
-            binding,
-            next.get(&binding.identity.name).copied(),
-            &after.extraction_source,
-            &mut result,
-        )?;
-    }
-    for binding in &after.bindings {
-        if !before
-            .bindings
-            .iter()
-            .any(|b| b.identity.name == binding.identity.name)
-            && binding.status != ResolutionStatus::Resolved
-        {
-            result.issues.push(Issue {
-                export: binding.identity.name.clone(),
-                status: Status::Unsupported,
-                explanation: "Unsupported added head export; no compatibility classification"
-                    .into(),
-            });
-        }
-    }
-    result.issues.sort_by(|a, b| a.export.cmp(&b.export));
-    Ok(result)
-}
-
-/**
- * Retain per-binding evidence gaps or delegate supported changes to the selected adapter.
- */
-fn compare_binding(
-    adapter: adapters::Adapter,
-    base: &ApiSnapshot,
-    head: &ApiSnapshot,
-    binding: &PublicBinding,
-    next: Option<&PublicBinding>,
-    head_source: &str,
-    result: &mut Comparison,
-) -> Result<()> {
-    let name = &binding.identity.name;
-    if binding.status != ResolutionStatus::Resolved
-        || next.is_some_and(|b| b.status != ResolutionStatus::Resolved)
-    {
-        let status = if binding.status != ResolutionStatus::Resolved {
-            binding.status
-        } else {
-            next.unwrap().status
-        };
-        result.issues.push(Issue {
-            export: name.clone(),
-            status: legacy_status(status),
-            explanation:
-                "Unsupported or unresolved public definition; no automatic change classification"
-                    .into(),
-        });
-        return Ok(());
-    }
-    if next.is_some() {
-        result.retained_exports.push(name.clone());
-    }
-    match adapter.classify(binding, next, head_source) {
-        Ok(Some(change)) => result
+    let compared = super::compare_bindings(
+        adapter,
+        &before.bindings,
+        &after.bindings,
+        &after.extraction_source,
+    );
+    Ok(Comparison {
+        changes: compared
             .changes
-            .push(adapter.legacy_change(base, head, change)?),
-        Err(explanation) => result.issues.push(Issue {
-            export: name.clone(),
-            status: Status::Unsupported,
-            explanation,
-        }),
-        Ok(None) => {}
-    }
-    Ok(())
+            .into_iter()
+            .map(|change| adapter.legacy_change(base, head, change))
+            .collect::<Result<Vec<_>>>()?,
+        issues: compared
+            .issues
+            .into_iter()
+            .map(|issue| Issue {
+                export: issue.binding.name,
+                status: legacy_status(issue.status),
+                explanation: issue.explanation,
+            })
+            .collect(),
+        retained_exports: compared.retained,
+    })
 }
 
 /**

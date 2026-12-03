@@ -28,6 +28,13 @@ pub(super) struct Health {
     selection: Option<PathBuf>,
     #[arg(long)]
     json: bool,
+    #[arg(long,default_value="typescript-npm",value_parser=["typescript-npm","go-modules"])]
+    adapter: String,
+    /// Explicitly enable an offline Go build; requires --go and cached dependencies.
+    #[arg(long, requires = "go")]
+    go_compiler: bool,
+    #[command(flatten)]
+    go: super::go::Tools,
     #[arg(long, default_value_t = 30, value_parser = clap::value_parser!(u32).range(0..=36500))]
     max_index_age_days: u32,
     #[arg(long, default_value_t = 100, value_parser = clap::value_parser!(u32).range(1..=1000))]
@@ -70,6 +77,34 @@ pub(super) fn run(database: &Path, args: Health) -> Result<ExitCode> {
             .all(|p| p[0].repository != p[1].repository),
         "select exactly one commit per repository"
     );
+    if args.adapter == "go-modules" {
+        anyhow::ensure!(
+            selected.len() == 1,
+            "This Go health workflow currently selects one registered package root"
+        );
+        anyhow::ensure!(
+            args.compiler_helper.is_none() && args.node.is_none(),
+            "Go health does not accept TypeScript helper options"
+        );
+        let target = &selected[0];
+        let mut store = Store::open(database)?;
+        let run = ripplemap::adapters::gomod::check(
+            &mut store,
+            manifest.repository(&target.repository)?,
+            &target.commit,
+            &ripplemap::adapters::gomod::HealthOptions {
+                max_index_age_days: args.max_index_age_days,
+                limit: args.limit,
+                compiler: if args.go_compiler {
+                    Some(args.go.options(None)?)
+                } else {
+                    None
+                },
+            },
+        )?;
+        report::common::health(&mut io::stdout().lock(), &run, args.json)?;
+        return Ok(ExitCode::from(run.report.status.exit_code()));
+    }
     let options = Options {
         max_index_age_days: args.max_index_age_days,
         limit: args.limit,

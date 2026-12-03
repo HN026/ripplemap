@@ -29,10 +29,14 @@ pub fn check_with_adapter(
     commit: &str,
     options: &Options,
 ) -> Result<Report> {
+    ensure!(
+        adapter == Adapter::TypescriptNpm,
+        "Go health uses the version-two profile"
+    );
     validate_options(commit, options)?;
     let mut report = adapter.health_report(repository, commit, options)?;
     evaluate(adapter, store, repository, options, &mut report)?;
-    report.finish(adapter, options.limit);
+    report.finish(adapter, options.limit)?;
     Ok(report)
 }
 
@@ -66,7 +70,7 @@ fn evaluate(
         return Ok(());
     };
     if let Some(settings) = &options.compiler {
-        adapter.compiler_check(repository, &revision, &inspected, settings, report);
+        adapter.compiler_check(repository, &revision, &inspected, settings, report)?;
     }
     adapter.health_evidence(report, &inspected, &revision)?;
     if !store
@@ -131,7 +135,7 @@ fn inspect_dependencies(
         }
     };
     report.files = current.files.clone();
-    report.dependencies = adapter.dependency_health(&current);
+    report.dependencies = adapter.dependency_health(&current).ok()?;
     Some(crate::dependencies::DependencyReport {
         snapshot: saved.snapshot.clone(),
         evidence: current,

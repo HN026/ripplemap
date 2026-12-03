@@ -88,3 +88,4 @@ pub fn usages(out: &mut impl Write, report: &crate::impact::UsageReport, json: b
     writeln!(out, "{}", report.coverage_note)?;
     Ok(())
 }
+pub mod common;

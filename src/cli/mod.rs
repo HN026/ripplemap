@@ -51,3 +51,4 @@ pub fn run() -> Result<std::process::ExitCode> {
     }?;
     Ok(std::process::ExitCode::SUCCESS)
 }
+mod go;
