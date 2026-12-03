@@ -1,0 +1,10 @@
+
+Õm
+scip-go0.2.9index--module-versionv1.1.0--skip-tests--skip-implementations--output
+index.scipbfile:///private/var/folders/r1/ff2h4nrn27ggkc73q7ssxz0w0000gn/T/ripplemap-go-3v4g_6xf/library-head “	
+api.go]Sscip-go gomod example.com/ripplemap/library v1.1.0 `example.com/ripplemap/library`/Br^scip-go gomod example.com/ripplemap/library v1.1.0 `example.com/ripplemap/library`/Retained().BZ local 0Bj^scip-go gomod example.com/ripplemap/library v1.1.0 `example.com/ripplemap/library`/newScale().Blocal 0Br^scip-go gomod example.com/ripplemap/library v1.1.0 `example.com/ripplemap/library`/newScale().BZ local 1Blocal 1Bç
+^scip-go gomod example.com/ripplemap/library v1.1.0 `example.com/ripplemap/library`/Retained().URetained keeps the same supported public signature after an internal move and rename.(2Retained:""go*func Retained(value int) intÆ
+^scip-go gomod example.com/ripplemap/library v1.1.0 `example.com/ripplemap/library`/newScale().4newScale replaces the private implementation helper.(2newScale:""go*func newScale(value int) intw
+Sscip-go gomod example.com/ripplemap/library v1.1.0 `example.com/ripplemap/library`/(#2library:"go*package library'
+local 0(=2value:"go*var value int'
+local 1(=2value:"go*var value int"go0

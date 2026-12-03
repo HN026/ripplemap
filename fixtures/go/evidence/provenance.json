@@ -1,0 +1,398 @@
+{
+  "format_version": 1,
+  "tools": {
+    "go": "go version go1.27.3 darwin/arm64",
+    "scip_go": "0.2.9",
+    "goos": "darwin",
+    "goarch": "arm64",
+    "go_telemetry": "off"
+  },
+  "resolution": "temporary file:// module proxy; GOSUMDB=off; no remote fixture downloads",
+  "baseline": {
+    "library-base": {
+      "version": "v1.0.0",
+      "modules": [
+        {
+          "Path": "example.com/ripplemap/library",
+          "Main": true,
+          "Dir": "$WORK/library-base",
+          "GoMod": "$WORK/library-base/go.mod",
+          "GoVersion": "1.26.0"
+        }
+      ],
+      "build": {
+        "command": [
+          "go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "index": {
+        "command": [
+          "/private/tmp/ripplemap-go-tools/bin/scip-go",
+          "index",
+          "--module-version",
+          "v1.0.0",
+          "--skip-tests",
+          "--skip-implementations",
+          "--output",
+          "index.scip"
+        ],
+        "exit_code": 0,
+        "stdout": "Resolving module name\nLoading Packages\n\nVisiting Packages [0/1]\nVisiting Packages [1/1]\n\nVisiting Project Files [0/1]\nVisiting Project Files [1/1]\n",
+        "stderr": ""
+      },
+      "exports": [
+        {
+          "name": "Removed",
+          "path": "functions.go",
+          "line": 6,
+          "column": 6,
+          "end_column": 13,
+          "signature": "func(value int) int"
+        },
+        {
+          "name": "Retained",
+          "path": "functions.go",
+          "line": 13,
+          "column": 6,
+          "end_column": 14,
+          "signature": "func(value int) int"
+        }
+      ]
+    },
+    "library-head": {
+      "version": "v1.1.0",
+      "modules": [
+        {
+          "Path": "example.com/ripplemap/library",
+          "Main": true,
+          "Dir": "$WORK/library-head",
+          "GoMod": "$WORK/library-head/go.mod",
+          "GoVersion": "1.26.0"
+        }
+      ],
+      "build": {
+        "command": [
+          "go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "index": {
+        "command": [
+          "/private/tmp/ripplemap-go-tools/bin/scip-go",
+          "index",
+          "--module-version",
+          "v1.1.0",
+          "--skip-tests",
+          "--skip-implementations",
+          "--output",
+          "index.scip"
+        ],
+        "exit_code": 0,
+        "stdout": "Resolving module name\nLoading Packages\n\nVisiting Packages [0/1]\nVisiting Packages [1/1]\n\nVisiting Project Files [0/1]\nVisiting Project Files [1/1]\n",
+        "stderr": ""
+      },
+      "exports": [
+        {
+          "name": "Retained",
+          "path": "api.go",
+          "line": 6,
+          "column": 6,
+          "end_column": 14,
+          "signature": "func(value int) int"
+        }
+      ]
+    },
+    "consumer": {
+      "version": "v0.1.0",
+      "modules": [
+        {
+          "Path": "example.com/ripplemap/consumer",
+          "Main": true,
+          "Dir": "$WORK/consumer",
+          "GoMod": "$WORK/consumer/go.mod",
+          "GoVersion": "1.26.0"
+        },
+        {
+          "Path": "example.com/ripplemap/library",
+          "Version": "v1.0.0",
+          "Time": "2026-12-03T00:00:00Z",
+          "Dir": "$WORK/mod/example.com/ripplemap/library@v1.0.0",
+          "GoMod": "$WORK/mod/cache/download/example.com/ripplemap/library/@v/v1.0.0.mod",
+          "GoVersion": "1.26.0",
+          "Sum": "h1:BAFIUp/s779hz0wDcZZ1EgnXmxlgRYsbeOHxsOvW6Ig=",
+          "GoModSum": "h1:TJe1DVCBw5LxREPdPdrEZzfA//OB4nbkfGhx+kdyp7A="
+        }
+      ],
+      "build": {
+        "command": [
+          "go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "index": {
+        "command": [
+          "/private/tmp/ripplemap-go-tools/bin/scip-go",
+          "index",
+          "--module-version",
+          "v0.1.0",
+          "--skip-tests",
+          "--skip-implementations",
+          "--output",
+          "index.scip"
+        ],
+        "exit_code": 0,
+        "stdout": "Resolving module name\nLoading Packages\n\nVisiting Packages [0/1]\nVisiting Packages [1/1]\n\nVisiting Project Files [0/1]\nVisiting Project Files [1/1]\n",
+        "stderr": ""
+      }
+    }
+  },
+  "candidate": {
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "# example.com/ripplemap/consumer\n./consumer.go:9:27: undefined: lib.Removed\n"
+    },
+    "modules": [
+      {
+        "Path": "example.com/ripplemap/consumer",
+        "Main": true,
+        "Dir": "$WORK/candidate",
+        "GoMod": "$WORK/candidate/go.mod",
+        "GoVersion": "1.26.0"
+      },
+      {
+        "Path": "example.com/ripplemap/library",
+        "Version": "v1.1.0",
+        "Time": "2026-12-03T00:00:00Z",
+        "Dir": "$WORK/mod/example.com/ripplemap/library@v1.1.0",
+        "GoMod": "$WORK/mod/cache/download/example.com/ripplemap/library/@v/v1.1.0.mod",
+        "GoVersion": "1.26.0",
+        "Sum": "h1:ANgGgxMDbuM3HVqgELIOpTxOA6bks0rCfJV/s8FGONk=",
+        "GoModSum": "h1:TJe1DVCBw5LxREPdPdrEZzfA//OB4nbkfGhx+kdyp7A="
+      }
+    ],
+    "source_unchanged": true
+  },
+  "replacement": {
+    "go_mod": "module example.com/ripplemap/consumer\n\ngo 1.26.0\n\nrequire example.com/ripplemap/library v1.0.0\n\nreplace example.com/ripplemap/library => ../library-base\n",
+    "modules": [
+      {
+        "Path": "example.com/ripplemap/consumer",
+        "Main": true,
+        "Dir": "$WORK/replacement-consumer",
+        "GoMod": "$WORK/replacement-consumer/go.mod",
+        "GoVersion": "1.26.0"
+      },
+      {
+        "Path": "example.com/ripplemap/library",
+        "Version": "v1.0.0",
+        "Replace": {
+          "Path": "../library-base",
+          "Dir": "$WORK/library-base",
+          "GoMod": "$WORK/library-base/go.mod",
+          "GoVersion": "1.26.0"
+        },
+        "Dir": "$WORK/library-base",
+        "GoMod": "$WORK/library-base/go.mod",
+        "GoVersion": "1.26.0"
+      }
+    ],
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "index": {
+      "command": [
+        "/private/tmp/ripplemap-go-tools/bin/scip-go",
+        "index",
+        "--module-version",
+        "v0.1.0",
+        "--skip-tests",
+        "--skip-implementations",
+        "--output",
+        "index.scip"
+      ],
+      "exit_code": 0,
+      "stdout": "Resolving module name\nLoading Packages\n\nVisiting Packages [0/1]\nVisiting Packages [1/1]\n\nVisiting Project Files [0/1]\nVisiting Project Files [1/1]\n",
+      "stderr": ""
+    }
+  },
+  "workspace": {
+    "go_work": "go 1.26.0\n\nuse (\n\t./library-base\n\t./workspace-consumer\n)\n",
+    "modules": [
+      {
+        "Path": "example.com/ripplemap/consumer",
+        "Main": true,
+        "Dir": "$WORK/workspace-consumer",
+        "GoMod": "$WORK/workspace-consumer/go.mod",
+        "GoVersion": "1.26.0"
+      },
+      {
+        "Path": "example.com/ripplemap/library",
+        "Main": true,
+        "Dir": "$WORK/library-base",
+        "GoMod": "$WORK/library-base/go.mod",
+        "GoVersion": "1.26.0"
+      }
+    ],
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "index": {
+      "command": [
+        "/private/tmp/ripplemap-go-tools/bin/scip-go",
+        "index",
+        "--module-version",
+        "v0.1.0",
+        "--skip-tests",
+        "--skip-implementations",
+        "--output",
+        "index.scip"
+      ],
+      "exit_code": 0,
+      "stdout": "Resolving module name\nLoading Packages\n\nVisiting Packages [0/1]\nVisiting Packages [1/1]\n\nVisiting Project Files [0/1]\nVisiting Project Files [1/1]\n",
+      "stderr": ""
+    }
+  },
+  "major": {
+    "library_go_mod": "module example.com/ripplemap/library/v2\n\ngo 1.26.0\n",
+    "consumer_go_mod": "module example.com/ripplemap/consumer\n\ngo 1.26.0\n\nrequire example.com/ripplemap/library/v2 v2.0.0\n",
+    "modules": [
+      {
+        "Path": "example.com/ripplemap/consumer",
+        "Main": true,
+        "Dir": "$WORK/major-consumer",
+        "GoMod": "$WORK/major-consumer/go.mod",
+        "GoVersion": "1.26.0"
+      },
+      {
+        "Path": "example.com/ripplemap/library/v2",
+        "Version": "v2.0.0",
+        "Time": "2026-12-03T00:00:00Z",
+        "Dir": "$WORK/mod/example.com/ripplemap/library/v2@v2.0.0",
+        "GoMod": "$WORK/mod/cache/download/example.com/ripplemap/library/v2/@v/v2.0.0.mod",
+        "GoVersion": "1.26.0",
+        "Sum": "h1:Sgo1J4DXgomlVk19Zue9jQGTXPhrUTb/Op7I1lTUHPg=",
+        "GoModSum": "h1:oHIOD8ghrQmEAITdoaCV7YOdAtoYUQPOb1TGalpWTGk="
+      }
+    ],
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "tags": {
+    "go_flags": "-mod=readonly -tags=ripple_extra",
+    "go_files": [
+      "functions.go",
+      "optional.go"
+    ],
+    "exports": [
+      {
+        "name": "Removed",
+        "path": "functions.go",
+        "line": 6,
+        "column": 6,
+        "end_column": 13,
+        "signature": "func(value int) int"
+      },
+      {
+        "name": "Retained",
+        "path": "functions.go",
+        "line": 13,
+        "column": 6,
+        "end_column": 14,
+        "signature": "func(value int) int"
+      },
+      {
+        "name": "Tagged",
+        "path": "optional.go",
+        "line": 8,
+        "column": 6,
+        "end_column": 12,
+        "signature": "func() int"
+      }
+    ],
+    "index": {
+      "command": [
+        "/private/tmp/ripplemap-go-tools/bin/scip-go",
+        "index",
+        "--module-version",
+        "v1.0.0",
+        "--skip-tests",
+        "--skip-implementations",
+        "--output",
+        "index.scip"
+      ],
+      "exit_code": 0,
+      "stdout": "Resolving module name\nLoading Packages\n\nVisiting Packages [0/1]\nVisiting Packages [1/1]\n\nVisiting Project Files [0/1]\nVisiting Project Files [1/1]\n",
+      "stderr": ""
+    }
+  },
+  "generated_at": "2026-12-03T16:38:31.055243+00:00",
+  "source_commit": "c6a34b9181f05346591e7ec0156565ecb00c915b",
+  "inputs": {
+    "fixtures/go/consumer/consumer.go": "b0021edd0b0a578c72976b894e3cf39505ddd8bd6a37bf204d211c82227f352f",
+    "fixtures/go/consumer/go.mod": "d5cc454682ee82864e5398c22b0f025e09c53b03926ee1cad509d5b379b5faf0",
+    "fixtures/go/consumer/go.sum": "c5333a47635c4a5742dd6e53dcc2dea1cf47681bb387add08fe613e10f179cfd",
+    "fixtures/go/library-base/functions.go": "c1cd1c78eede0a73371054d8533bc90fcfa46405ba3daeccfec3480f4c7b1bc2",
+    "fixtures/go/library-base/go.mod": "988ab6228d652956e223843782ca66ff1453e59d4382c0dcb71104ab4d20dc77",
+    "fixtures/go/library-base/optional.go": "d96c84e8ce160c301b92aaf23427bbb3e80f9225a119304871be5f9a9998be16",
+    "fixtures/go/library-head/api.go": "ea77b3e407f7ed9bcd17f612d1223b436f1ca2f75cca5e1c436ceaf772e1b06c",
+    "fixtures/go/library-head/go.mod": "988ab6228d652956e223843782ca66ff1453e59d4382c0dcb71104ab4d20dc77",
+    "fixtures/go/library-head/optional.go": "d96c84e8ce160c301b92aaf23427bbb3e80f9225a119304871be5f9a9998be16",
+    "scripts/go/experiment.py": "8028a0ea7a614d2c076053a8aa9a4a95c1a5ccef6fcdb471425e0ca13e753c22",
+    "scripts/go/exports.go": "39d75153127094ebd74c9832434a507be5200f13d1ccd4cd32c5e7e13dace142",
+    "scripts/go/probes.py": "20f68c4f5bca2743e33685e633161b330cb7e88550771ba69b79b7aa394ae35f",
+    "scripts/go/support.py": "98b3918b42a069647b42ee1b04047de688f29b7a19c1c7f70848359d981c5b83"
+  },
+  "artifacts": {
+    "consumer-index.scip": "f8d4aed72c1def7448d80adcc35fee327e1e75bc789c981eb5bcea9ec13ca725",
+    "library-base-exports.json": "e0a3a0239d12ff6815e56ab9a0dd96234ef11c86ac65f9e113e79a6027967965",
+    "library-base-index.scip": "d991807a00a5dd1f11c300d9d67542fa8038a22c7dace4db480a62b93e2d4843",
+    "library-head-exports.json": "5466d3c1d20e06385ed87c3bf6eb88f2204240960fbb373273487d900a9d8bf9",
+    "library-head-index.scip": "90253549b3a7c02e9eb7bea0f456ae3ae8623d2f1bea54e490d9f8d2b0a6b314",
+    "major-consumer-index.scip": "d6835b08a2fff02789d0142f824ca2cf075156059e00b54b4c72151a269c7c97",
+    "major-library-index.scip": "6f948fc3b4e590ad1db5bfa7b0dbe440fc791b9dca9eb0d25e71a9739a53d191",
+    "replacement-consumer-index.scip": "64a0df1425569a89d884da9c42823cb4102f4d7da089945a58da161a25158cd3",
+    "tagged-library-index.scip": "306bd5aff7beab9ea84ffe22c37d264622dc32f829e157d53d561e2b0c08210c",
+    "workspace-consumer-index.scip": "a0fdc43dfdde50ae86eaa1881f88b012ffb2b508a279b631693d474e9352e8cc"
+  }
+}
