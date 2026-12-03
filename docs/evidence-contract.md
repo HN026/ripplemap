@@ -6,9 +6,10 @@ or a particular compiler the identity of every package.
 
 This is an additional library contract. Existing CLI commands, API extraction
 artifacts, analysis reports, health reports, and saved analysis runs retain their
-existing JSON shapes. The fixed TypeScript/npm adapter produces common records;
+existing version-one JSON shapes. The fixed TypeScript/npm and scoped Go adapters
+produce common records;
 see [adapter architecture](adapters.md) for its dispatch and compatibility views.
-No second ecosystem is implemented.
+Go adds explicit version-two artifacts/reports, described in [Go workflows](go-adapter.md).
 
 ## Format and validation
 
@@ -20,6 +21,10 @@ The envelope is identified by both:
   "format_version": 1
 }
 ```
+
+Readers accept versions 1 and 2. Go's typed `go_function_v1` signature payload
+requires version 2; version 1 cannot silently carry it. `EvidenceArtifact::new`
+continues to emit 1 for legacy callers, and `LATEST_FORMAT_VERSION` is 2.
 
 A complete envelope also contains the arrays below. Arrays are explicit, including
 when empty; absence is not silently interpreted as successful empty evidence.
@@ -162,7 +167,9 @@ Signatures are not universal name/type strings. The current typed payload is
 argument count. `typescript_required_parameters_added_v1` retains both typed
 before/after signature payloads. Missing or unsupported signature evidence is
 explicit; no overload, type assignability, binary, or behavioral compatibility is
-inferred. Other payloads require their own documented versioned type.
+inferred. `go_function_v1` retains a Go compiler signature string in its own typed
+payload, requiring common format 2; no signature compatibility is inferred from
+that string. Other payloads require their own documented versioned type.
 
 | Shared mechanism boundary | Ecosystem-specific evidence/rules |
 | --- | --- |

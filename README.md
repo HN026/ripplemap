@@ -8,11 +8,11 @@ identity rather than function names.
 The Rust CLI imports pre-generated SCIP indexes into a local SQLite database.
 Use `ingest`, `snapshots`, and `usages` to import and inspect semantic evidence.
 Use `repositories` and `dependencies` to register local paths and inspect committed
-npm dependency evidence. Use `api extract`, `api resolve`, and `api bridge` to
+npm or scoped Go module dependency evidence. Use `api extract`, `api resolve`, and `api bridge` to
 connect supported packaged public exports to indexed consumers. `analyze` compares
 explicit base/head API snapshots, reports observed consumer impact, and saves the
 run for later inspection with `runs`. `health` checks recorded repository
-compatibility within explicit dependency or TypeScript check profiles.
+compatibility within explicit dependency, TypeScript, or scoped Go build profiles.
 Each snapshot records its repository, exact commit, successful index-generation
 time, indexer version, and SHA-256 digest. Index generation is an explicit external
 step. Ripplemap does not run an indexer during ingestion.
@@ -22,7 +22,9 @@ step. Ripplemap does not run an indexer during ingestion.
 Requires Rust 1.95 or later and a C compiler for bundled SQLite. Git is required
 for repository registration, dependency inspection, and tests. Node is needed only
 for TypeScript API extraction, the optional compiler health profile, and fixture
-tooling.
+tooling. Go 1.27.3 and a trusted Go export helper are needed only for live Go
+inspection/API/compiler operations; pre-generated Go evidence can be imported
+offline. See [Go workflows](docs/go-adapter.md) for the supported subset.
 
 ```sh
 cargo install --path . --locked
@@ -669,8 +671,8 @@ and coverage. Missing metadata and unsupported checks remain explicit.
 See the [evidence contract](docs/evidence-contract.md) for its validation rules,
 shared/ecosystem responsibility boundaries, and non-destructive evolution policy.
 Existing CLI JSON formats, saved reports, and database schema 3 are unchanged.
-The built-in `typescript-npm` adapter owns npm resolution, TypeScript public API
-rules, supported changes, and optional compiler validation. Storage, exact usage
+The built-in `typescript-npm` and `go-modules` adapters own ecosystem resolution,
+public API rules, supported changes, and optional compiler validation. Storage, exact usage
 lookup, aggregation, and report presentation remain shared.
 
 Inspect support and explain adapter selection from committed package files:
@@ -687,20 +689,38 @@ compatibility check. See [adapter architecture](docs/adapters.md) for ownership,
 capability semantics, library entry points, and preserved legacy formats.
 
 
-## Go semantic experiment
+## Go module impact and health
 
-A small [Go feasibility fixture](docs/go-feasibility.md) demonstrates real
-producer/consumer SCIP joins, UTF-8 locations, public function removal, and
-baseline/candidate compiler evidence. Local replacements, workspaces, and build
-configuration limits are recorded explicitly. This is reproducible test material;
-Go is not yet a registered analysis or health adapter.
+The scoped Go adapter supports ordinary stable direct module releases, root named
+function removals, exact UTF-8 SCIP references, saved impact/health runs, and an
+explicit offline compiler profile. Replacements, workspaces, transitive policy,
+custom build configurations and broader Go constructs remain unsupported evidence.
 
 ```sh
-cargo test --locked --test go_semantics
+ripplemap adapters list --json
+ripplemap dependencies scan --adapter go-modules --manifest ripplemap.json \
+  --repository go-consumer --commit "$CONSUMER_COMMIT" \
+  --go /absolute/path/to/go --go-module-cache /path/to/cached/modules --json
+ripplemap health --adapter go-modules --manifest ripplemap.json \
+  --repository go-consumer --commit "$CONSUMER_COMMIT" --go-compiler \
+  --go /absolute/path/to/go --go-module-cache /path/to/cached/modules --json
 ```
 
-The checked-in evidence needs no Go compiler or network for this Rust check.
-See the experiment documentation for explicit index/tool regeneration commands.
+Register and ingest exact snapshots first. Go execution requires explicit options;
+Ripplemap never downloads dependencies or generates indexes implicitly. See
+[Go workflows and formats](docs/go-adapter.md) for API extraction, analysis,
+offline artifact import, check profiles, limits and JSON/exit-code behavior.
+
+The small [semantic experiment](docs/go-feasibility.md) and production acceptance
+flow are reproducible:
+
+```sh
+cargo test --locked --test go_semantics --test go_adapter
+python3 scripts/check-go-cli.py
+```
+
+Rust checks use checked-in evidence without Go or network access. The manual flow
+requires the pinned local Go toolchain and runs only the disposable demo.
 
 ## Check the Rust implementation
 

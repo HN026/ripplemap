@@ -3,9 +3,10 @@
 Go modules are selected as Ripplemap's second ecosystem candidate for the scoped
 adapter implementation. The checked-in experiment proves independently generated
 producer/consumer identity joins, compiler-derived public sites, a removed named
-function, and compiler failure evidence. It does **not** register a production Go
-adapter: `adapters list`, library `analyze`, and `health` retain their documented
-TypeScript/npm scope. Generic SCIP `ingest`/`usages` can already read these indexes.
+function, and compiler failure evidence. The experiment itself is foundational
+material; the resulting scoped production adapter and its current commands are
+documented in [Go workflows](go-adapter.md). Generic SCIP `ingest`/`usages` read
+these indexes through the shared store.
 
 ## Reproduce
 
@@ -168,8 +169,8 @@ This is a feasibility decision, not the output of `adapters list`.
 | Public API extraction | Import-free root package, exported nongeneric functions, compiler scope and declaration sites | Methods, types, constants, variables, generics, imported producer types and re-export-like wrappers are not classified |
 | Removed API | Supported function binding absent in explicit head compiler scope; retained file move/internal rename distinguished | Signature/type assignability, interfaces, ABI and behavioral compatibility |
 | Cross-version identity | Explicit same module/package path and public binding in supplied releases; raw symbols retained | Automatic rename inference or cross-major equivalence |
-| Compiler health evidence | Explicit `go build ./...` in the selected recorded configuration; baseline and candidate captured separately | Compiler execution is not a production health profile yet; no dependency installation or project execution implied by registration |
-| Distribution | Existing Rust CLI imports the real SCIP wire data; an external pinned Go indexer and Go toolchain can generate it | No bundled indexer/compiler or production Go extraction adapter shipped |
+| Compiler health evidence | Explicit `go build ./...` in the selected recorded configuration; baseline and candidate captured separately | No dependency installation or project execution is implied by registration; production profile scope is documented separately |
+| Distribution | Existing Rust CLI imports the real SCIP wire data; an external pinned Go indexer and Go toolchain can generate it | No bundled indexer/compiler; production extraction remains the documented constrained helper flow |
 
 `go.sum` supplies integrity evidence, not a lockfile selecting the dependency
 versions. Dependency declarations, Go's selected module graph, raw semantic

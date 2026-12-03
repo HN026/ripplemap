@@ -1,6 +1,6 @@
 # Ecosystem adapter boundary
 
-Ripplemap has one built-in adapter: `typescript-npm`. The registry is the Rust
+Ripplemap has two built-in adapters: `typescript-npm` and scoped `go-modules`. The registry is the Rust
 `adapters::Adapter` enum, with explicit dispatch. There is no dynamic loading,
 service, index-generation hook, or dependency installation at this boundary.
 
@@ -9,7 +9,7 @@ registered package path + exact commit / explicit API snapshots
                               |
                 adapter selection and capabilities
                               |
-          TypeScript/npm rules and optional trusted helper
+          ecosystem rules and optional trusted helpers
                               |
        common identities, bindings, changes and diagnostics
                               |
@@ -26,22 +26,23 @@ cargo run --locked -- adapters detect \
   --manifest ripplemap.json --repository consumer --commit "$COMMIT" --json
 ```
 
-Detection reads `package.json` from the explicitly requested committed package
-root. It does not read the working-tree manifest, search GitHub, infer language
-support from a repository name, or execute anything. A package marker selects npm
-inspection; it does not prove TypeScript API extraction or compiler validation
-is supported. Missing markers and unknown adapters/ecosystems are errors.
+Detection reads `package.json` or `go.mod` from the explicitly requested committed
+package root. It does not read the working-tree manifest, search GitHub, infer
+language support from a repository name, or execute anything. A marker selects
+its ecosystem's inspection; it does not prove every API construct/profile is supported. A root with both markers requires explicit selection. Missing markers and unknown adapters/ecosystems are errors.
 
 `adapters detect --adapter typescript-npm ...` selects configuration explicitly,
 including when the marker is missing. This explains a selection; it does not
 store configuration or override evidence checks. The Rust equivalents are
 `adapters::select`, `detect`, `Adapter::from_id`, and `for_ecosystem`.
 
-Existing dependency and health commands retain their documented TypeScript/npm
-scope. Their legacy Rust entry points select that adapter explicitly;
+Existing dependency and health commands default to their documented TypeScript/npm
+scope; `--adapter go-modules` selects the common version-two workflows below.
+Their legacy Rust entry points select the TypeScript adapter explicitly;
 `dependencies::scan_with_adapter` and `health::check_with_adapter` make the choice
 available to library callers. API artifacts dispatch by their recorded package
-ecosystem. `api extract` retains its explicitly TypeScript helper interface.
+ecosystem. `api extract` preserves its default TypeScript helper interface and offers the
+explicit Go adapter interface described below.
 
 Capability JSON is a version-one array of reports. Each report identifies its
 adapter and lists common `Capability` records: ecosystem, source language where
@@ -147,3 +148,21 @@ validates common dependency/health evidence and profile semantics, and exercises
 capability/detection JSON without a database. Existing packaged API tests also
 check common binding provenance, typed locations, and ecosystem rejection.
 Normal Rust tests do not execute a real compiler/indexer or require a network.
+
+## Scoped Go and common version-two workflows
+
+The [Go adapter guide](go-adapter.md) documents current commands, profiles, data
+formats, trust boundaries, proven layouts and exclusions. Native Go tool evidence
+is typed and versioned separately from npm evidence; it is not written into npm
+structures. The common version-two API/report path uses the same
+`analysis::compare_bindings`, exact-reference aggregation, SCIP ingestion,
+transactional SQLite storage and run inspection as the compatible TypeScript
+path. Only change classification, API extraction, module rules and compiler
+interpretation belong to the Go adapter. Shared comparison never compares a Go
+signature as a TypeScript arity or strips a module version.
+
+Version-one TypeScript records stay readable. Version-two Go dependency records
+and impact/health runs use the existing JSON storage tables without changing
+schema 3. CLI dispatch and Rust compatibility facades reject a mismatched format
+rather than interpreting it as the other ecosystem. Go workflows currently use
+explicit `--adapter go-modules`; `adapters detect` explains committed markers.
