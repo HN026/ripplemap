@@ -686,6 +686,22 @@ is evidence of a package marker or explicit configuration, not a successful
 compatibility check. See [adapter architecture](docs/adapters.md) for ownership,
 capability semantics, library entry points, and preserved legacy formats.
 
+
+## Go semantic experiment
+
+A small [Go feasibility fixture](docs/go-feasibility.md) demonstrates real
+producer/consumer SCIP joins, UTF-8 locations, public function removal, and
+baseline/candidate compiler evidence. Local replacements, workspaces, and build
+configuration limits are recorded explicitly. This is reproducible test material;
+Go is not yet a registered analysis or health adapter.
+
+```sh
+cargo test --locked --test go_semantics
+```
+
+The checked-in evidence needs no Go compiler or network for this Rust check.
+See the experiment documentation for explicit index/tool regeneration commands.
+
 ## Check the Rust implementation
 
 ```sh
