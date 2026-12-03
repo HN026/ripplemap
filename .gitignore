@@ -6,3 +6,5 @@ target/
 *.sqlite3-*
 ripplemap.json
 fixtures/semantic/packaged/artifacts/
+
+scripts/go/__pycache__/
