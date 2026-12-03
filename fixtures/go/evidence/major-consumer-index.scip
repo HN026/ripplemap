@@ -1,7 +1,7 @@
 
 ×m
 scip-go0.2.9index--module-versionv0.1.0--skip-tests--skip-implementations--output
-index.scipdfile:///private/var/folders/r1/ff2h4nrn27ggkc73q7ssxz0w0000gn/T/ripplemap-go-3v4g_6xf/major-consumer Í
+index.scipdfile:///private/var/folders/r1/ff2h4nrn27ggkc73q7ssxz0w0000gn/T/ripplemap-go-80xa7qwy/major-consumer Í
 consumer.go_Uscip-go gomod example.com/ripplemap/consumer v0.1.0 `example.com/ripplemap/consumer`/BeYscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/B
 eYscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/B,s_scip-go gomod example.com/ripplemap/consumer v0.1.0 `example.com/ripplemap/consumer`/Observe().BZ	 eYscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/Bocscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/Removed().B!eYscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/B'*pdscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/Retained().B+3k_scip-go gomod example.com/ripplemap/consumer v0.1.0 `example.com/ripplemap/consumer`/Removed().B9@s_scip-go gomod example.com/ripplemap/consumer v0.1.0 `example.com/ripplemap/consumer`/Removed().BZ local 0Blocal 0Bß
 _scip-go gomod example.com/ripplemap/consumer v0.1.0 `example.com/ripplemap/consumer`/Observe().WObserve records an aliased package reference after a non-ASCII prefix on the same line.(2Observe:"go*func Observe() intÎ

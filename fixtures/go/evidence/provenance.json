@@ -366,8 +366,8 @@
       "stderr": ""
     }
   },
-  "generated_at": "2026-12-03T16:38:31.055243+00:00",
-  "source_commit": "c6a34b9181f05346591e7ec0156565ecb00c915b",
+  "generated_at": "2026-12-03T17:45:17.292436+00:00",
+  "source_commit": "607742df462c9a636ace072b759f3d5600ea13c3",
   "inputs": {
     "fixtures/go/consumer/consumer.go": "b0021edd0b0a578c72976b894e3cf39505ddd8bd6a37bf204d211c82227f352f",
     "fixtures/go/consumer/go.mod": "d5cc454682ee82864e5398c22b0f025e09c53b03926ee1cad509d5b379b5faf0",
@@ -378,21 +378,21 @@
     "fixtures/go/library-head/api.go": "ea77b3e407f7ed9bcd17f612d1223b436f1ca2f75cca5e1c436ceaf772e1b06c",
     "fixtures/go/library-head/go.mod": "988ab6228d652956e223843782ca66ff1453e59d4382c0dcb71104ab4d20dc77",
     "fixtures/go/library-head/optional.go": "d96c84e8ce160c301b92aaf23427bbb3e80f9225a119304871be5f9a9998be16",
-    "scripts/go/experiment.py": "8028a0ea7a614d2c076053a8aa9a4a95c1a5ccef6fcdb471425e0ca13e753c22",
+    "scripts/go/experiment.py": "9186b813cfb4d1210fad60d7fc274c43deed1066da5ce190357db322c805c0bb",
     "scripts/go/exports.go": "39d75153127094ebd74c9832434a507be5200f13d1ccd4cd32c5e7e13dace142",
     "scripts/go/probes.py": "20f68c4f5bca2743e33685e633161b330cb7e88550771ba69b79b7aa394ae35f",
     "scripts/go/support.py": "98b3918b42a069647b42ee1b04047de688f29b7a19c1c7f70848359d981c5b83"
   },
   "artifacts": {
-    "consumer-index.scip": "f8d4aed72c1def7448d80adcc35fee327e1e75bc789c981eb5bcea9ec13ca725",
+    "consumer-index.scip": "8dfbb6c01790c9deb5af99e09a72c03f8dda5589482c16f5e2f21c431f7c4e3a",
     "library-base-exports.json": "e0a3a0239d12ff6815e56ab9a0dd96234ef11c86ac65f9e113e79a6027967965",
-    "library-base-index.scip": "d991807a00a5dd1f11c300d9d67542fa8038a22c7dace4db480a62b93e2d4843",
+    "library-base-index.scip": "4f8e4a28b5ed239a1cfbb7cb596227cf42558241b4aacb087a652fafe59c8a52",
     "library-head-exports.json": "5466d3c1d20e06385ed87c3bf6eb88f2204240960fbb373273487d900a9d8bf9",
-    "library-head-index.scip": "90253549b3a7c02e9eb7bea0f456ae3ae8623d2f1bea54e490d9f8d2b0a6b314",
-    "major-consumer-index.scip": "d6835b08a2fff02789d0142f824ca2cf075156059e00b54b4c72151a269c7c97",
-    "major-library-index.scip": "6f948fc3b4e590ad1db5bfa7b0dbe440fc791b9dca9eb0d25e71a9739a53d191",
-    "replacement-consumer-index.scip": "64a0df1425569a89d884da9c42823cb4102f4d7da089945a58da161a25158cd3",
-    "tagged-library-index.scip": "306bd5aff7beab9ea84ffe22c37d264622dc32f829e157d53d561e2b0c08210c",
-    "workspace-consumer-index.scip": "a0fdc43dfdde50ae86eaa1881f88b012ffb2b508a279b631693d474e9352e8cc"
+    "library-head-index.scip": "9e03924b23cef347b4b0042bbd2dbd45628fb90a7d611e3a2bbd6d2518d96144",
+    "major-consumer-index.scip": "2fa2dddbf0d1cea45ead61d0d229d6f7b6e2deecb541f1f7dec4fc767f0e7c28",
+    "major-library-index.scip": "db7787cb3c341a0ad1c5162e2e137ca5cbf3af0b6f67839d09d1613e9add17f0",
+    "replacement-consumer-index.scip": "a5f1aae66788d4b5c2dee6981820a7978b9af0454a96a74f2b4bc3fc8cdd6fe5",
+    "tagged-library-index.scip": "2fb1fad291c8893c8746434a0cd3ef0d5af8969c39a1603e16899294bfd594a2",
+    "workspace-consumer-index.scip": "3322482d57def278beff895c98eb6c058d45b0090fe444550e800db70cd13f98"
   }
 }

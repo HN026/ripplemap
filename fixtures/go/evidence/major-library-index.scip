@@ -1,7 +1,7 @@
 
 Öm
 scip-go0.2.9index--module-versionv2.0.0--skip-tests--skip-implementations--output
-index.scipcfile:///private/var/folders/r1/ff2h4nrn27ggkc73q7ssxz0w0000gn/T/ripplemap-go-3v4g_6xf/major-library Ñ
+index.scipcfile:///private/var/folders/r1/ff2h4nrn27ggkc73q7ssxz0w0000gn/T/ripplemap-go-80xa7qwy/major-library Ñ
 functions.gocYscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/Bwcscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/Removed().BZ local 0Bpdscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/oldScale().Blocal 0Bxdscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/Retained().BZ local 1Bpdscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/oldScale().Blocal 1Bxdscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/oldScale().BZ local 2Blocal 2BÕ
 cscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/Removed().@Removed is the public function removed by the candidate release.(2Removed:!"go*func Removed(value int) intë
 dscip-go gomod example.com/ripplemap/library/v2 v2.0.0 `example.com/ripplemap/library/v2`/Retained().SRetained keeps its public binding while its implementation moves and changes names.(2Retained:""go*func Retained(value int) intÆ
