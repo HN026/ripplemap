@@ -26,7 +26,7 @@ pub fn run() -> Result<std::process::ExitCode> {
         Command::Analyze(args) => return analyze::run(&cli.database, args),
         Command::Runs { command } => analyze::runs(&cli.database, command),
         Command::Api { command } => api::run(&cli.database, command),
-        Command::Repositories { command } => repositories::run(command),
+        Command::Repositories { command } => repositories::run(&cli.database, command),
         Command::Dependencies { command } => dependencies::run(&cli.database, command),
         Command::Ingest {
             scip,

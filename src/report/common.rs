@@ -182,6 +182,20 @@ pub fn dependencies(
  * Replay the original saved format without requiring its former snapshots or checkout.
  */
 pub fn saved(output: &mut impl Write, id: i64, value: serde_json::Value, json: bool) -> Result<()> {
+    if value.get("format").and_then(|v| v.as_str()) == Some("ripplemap.collection") {
+        ensure!(
+            value["format_version"] == 1,
+            "unsupported collection report version"
+        );
+        return crate::report::collection::saved(
+            output,
+            &crate::collection::SavedRun {
+                id,
+                report: serde_json::from_value(value)?,
+            },
+            json,
+        );
+    }
     if value.get("format_version").and_then(|v| v.as_u64()) == Some(2) {
         match value.get("format").and_then(|v| v.as_str()) {
             Some("ripplemap.analysis") => analysis(

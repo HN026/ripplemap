@@ -1,9 +1,9 @@
 use anyhow::{Result, bail, ensure};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::repository::Revision;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Adapter {
     TypescriptNpm,
@@ -62,7 +62,7 @@ pub fn for_ecosystem(ecosystem: &str) -> Result<Adapter> {
     match ecosystem {
         "npm" => Ok(Adapter::TypescriptNpm),
         "gomod" => Ok(Adapter::GoModules),
-        _ => bail!("unsupported package ecosystem {ecosystem:?}; available: npm"),
+        _ => bail!("unsupported package ecosystem {ecosystem:?}; available: npm, gomod"),
     }
 }
 

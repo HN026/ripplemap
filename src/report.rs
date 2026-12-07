@@ -89,3 +89,5 @@ pub fn usages(out: &mut impl Write, report: &crate::impact::UsageReport, json: b
     Ok(())
 }
 pub mod common;
+
+pub mod collection;

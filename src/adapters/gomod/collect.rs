@@ -16,6 +16,7 @@ use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 type Inputs = BTreeMap<String, Vec<u8>>;
 
+#[derive(Clone)]
 pub struct Options {
     pub go: PathBuf,
     pub helper: Option<PathBuf>,
