@@ -625,7 +625,8 @@ trusted executable code; these limits are not a sandbox for arbitrary helpers.
 ### Health output and exit codes
 
 `health --json` emits `{ "format_version": 1, "status": ..., "reports": [...] }`
-for both single-repository and collection checks. Each report includes the exact
+for default TypeScript single-repository and collection checks. Automatic mixed
+collections use the separate format described below. Each report includes the exact
 commit/snapshot, evaluation time, profile, enabled/disabled checks, per-dependency
 resolution and status, structured diagnostics and evidence pointers, committed
 file hashes, optional compiler evidence, and truncation metadata. Repository
@@ -688,6 +689,31 @@ is evidence of a package marker or explicit configuration, not a successful
 compatibility check. See [adapter architecture](docs/adapters.md) for ownership,
 capability semantics, library entry points, and preserved legacy formats.
 
+
+## Mixed collections
+
+Register each package root separately, including roots within the same Git checkout.
+Use an explicit commit selection in the existing consumer-manifest format:
+
+```sh
+ripplemap repositories inspect --selection selection.json --json
+ripplemap health --adapter auto --selection selection.json --json
+# Optional exact-symbol static-reference edges:
+ripplemap repositories inspect --selection selection.json \
+  --symbol "$EXACT_SCIP_SYMBOL" --limit 100 --json
+```
+
+Collection reports preserve each root's ecosystem, language hints, package identity,
+commit, index freshness, adapter capabilities and evidence gaps. Automatic health
+uses that root's named profile; recognized unsupported roots remain Unknown.
+Dependency declarations and observed references stay distinct. No tools execute
+unless the corresponding compiler options are explicitly enabled.
+
+The default `health` command retains its TypeScript format. `--adapter auto` saves
+a versioned collection report with independent per-root details. See
+[mixed collections and relationship queries](docs/collections.md) for selection,
+compiler options, JSON/exit codes and coverage limits, and the
+[support matrix and adapter guide](docs/adapter-authoring.md) for current scope.
 
 ## Go module impact and health
 

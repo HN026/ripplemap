@@ -166,3 +166,13 @@ and impact/health runs use the existing JSON storage tables without changing
 schema 3. CLI dispatch and Rust compatibility facades reject a mismatched format
 rather than interpreting it as the other ecosystem. Go workflows currently use
 explicit `--adapter go-modules`; `adapters detect` explains committed markers.
+
+## Mixed collections
+
+The [collection contract](collections.md) retains separate root/source namespaces
+while normalizing dependency and health evidence. `repositories inspect` reads
+recorded evidence; `health --adapter auto` dispatches committed root markers to
+existing adapters and preserves unsupported roots as Unknown. Saved collection
+reports have their own version-one format and leave legacy formats/schema intact.
+See the [support matrix and adapter-author guide](adapter-authoring.md) for fixed
+dispatch responsibilities and the evidence required to add another ecosystem.

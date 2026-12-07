@@ -186,8 +186,9 @@ The four outcomes and exit codes are:
 | Incompatible | 3 | Supported check found a concrete violation |
 | Unknown | 4 | Required evidence is missing, stale, ambiguous, unsupported or inconclusive |
 
-Go health currently selects one registered package root per command. Broader
-collection health must not silently use the TypeScript profile for Go.
+The explicit `--adapter go-modules` command selects one registered root.
+`health --adapter auto --selection selection.json` checks mixed collections with
+independent per-root profiles; see [collections](collections.md).
 
 ## Execution limits and local data
 
