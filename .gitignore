@@ -8,3 +8,6 @@ ripplemap.json
 fixtures/semantic/packaged/artifacts/
 
 scripts/go/__pycache__/
+
+frontend/test-results/
+frontend/playwright-report/

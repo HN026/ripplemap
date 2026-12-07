@@ -17,3 +17,8 @@ sha2 = "0.10"
 time = { version = "0.3", features = ["parsing", "formatting"] }
 
 tempfile = "3"
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
+tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "net", "signal", "sync"] }
+
+[dev-dependencies]
+tower = { version = "0.5.3", default-features = false, features = ["util"] }

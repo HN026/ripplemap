@@ -1,0 +1,24 @@
+{
+  "name": "ripplemap-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test:browser": "playwright test",
+    "format:check": "prettier --check src vite.config.ts playwright.config.ts tests",
+    "format": "prettier --write src vite.config.ts playwright.config.ts tests"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.8.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.1"
+  }
+}

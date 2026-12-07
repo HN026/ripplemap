@@ -1,0 +1,207 @@
+use super::{
+    State,
+    error::{Error, Result},
+    model::*,
+};
+use axum::{
+    Json, Router,
+    extract::{
+        DefaultBodyLimit, Path, Query, State as ExtractState,
+        rejection::{JsonRejection, PathRejection, QueryRejection},
+    },
+    http::{StatusCode, header},
+    response::IntoResponse,
+    routing::{get, post},
+};
+use serde_json::Value;
+use std::sync::Arc;
+
+/**
+ * Assemble local API routes and fixed embedded assets with one security boundary.
+ */
+pub(super) fn router(state: Arc<State>) -> Router {
+    Router::new()
+        .route("/", get(index))
+        .route("/assets/app.js", get(javascript))
+        .route("/assets/app.css", get(stylesheet))
+        .route("/api/catalog", get(catalog))
+        .route("/api/inspect", post(inspect))
+        .route("/api/analyze", post(analyze))
+        .route("/api/health", post(health))
+        .route("/api/runs", get(runs))
+        .route("/api/runs/{id}", get(run))
+        .route("/api/source", get(source))
+        .fallback(|| async {
+            Error(
+                StatusCode::NOT_FOUND,
+                "Unknown local application route".into(),
+            )
+        })
+        .method_not_allowed_fallback(|| async {
+            Error(
+                StatusCode::METHOD_NOT_ALLOWED,
+                "Method is not supported for this route".into(),
+            )
+        })
+        .layer(DefaultBodyLimit::max(8 * 1024 * 1024))
+        .layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            super::security::guard,
+        ))
+        .with_state(state)
+}
+
+/**
+ * Keep synchronous engine work outside the async network worker, with no unbounded job queue.
+ */
+async fn blocking(
+    state: Arc<State>,
+    write: bool,
+    task: impl FnOnce(&State) -> Result<Value> + Send + 'static,
+) -> Result<Json<Value>> {
+    let mutation = if write {
+        Some(state.mutation.clone().try_acquire_owned().map_err(|_| {
+            Error(
+                StatusCode::CONFLICT,
+                "Another analysis or health request is running; retry after it completes".into(),
+            )
+        })?)
+    } else {
+        None
+    };
+    let permit = state.engine.clone().try_acquire_owned().map_err(|_| {
+        Error(
+            StatusCode::CONFLICT,
+            "Engine busy; wait for the current request and retry".into(),
+        )
+    })?;
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let _mutation = mutation;
+        task(&state).map(Json)
+    })
+    .await
+    .map_err(|e| {
+        Error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Request worker failed: {e}"),
+        )
+    })?
+}
+
+/**
+ * Describe startup-allowlisted API artifacts and registered indexed roots.
+ */
+async fn catalog(ExtractState(state): ExtractState<Arc<State>>) -> Result<Json<Value>> {
+    blocking(state, false, |s| {
+        super::catalog::catalog(s).map_err(Into::into)
+    })
+    .await
+}
+/**
+ * Inspect exact selected root evidence without authorizing tool execution.
+ */
+async fn inspect(
+    ExtractState(state): ExtractState<Arc<State>>,
+    payload: std::result::Result<Json<SelectionRequest>, JsonRejection>,
+) -> Result<Json<Value>> {
+    let Json(request) = body(payload)?;
+    blocking(state, false, move |s| {
+        super::operations::inspect(s, request)
+    })
+    .await
+}
+/**
+ * Compare explicitly catalogued APIs with the synchronous shared impact engine.
+ */
+async fn analyze(
+    ExtractState(state): ExtractState<Arc<State>>,
+    payload: std::result::Result<Json<AnalysisRequest>, JsonRejection>,
+) -> Result<Json<Value>> {
+    let Json(request) = body(payload)?;
+    blocking(state, true, move |s| super::operations::analyze(s, request)).await
+}
+/**
+ * Evaluate selected profiles through the existing mixed-collection health engine.
+ */
+async fn health(
+    ExtractState(state): ExtractState<Arc<State>>,
+    payload: std::result::Result<Json<SelectionRequest>, JsonRejection>,
+) -> Result<Json<Value>> {
+    let Json(request) = body(payload)?;
+    blocking(state, true, move |s| super::operations::health(s, request)).await
+}
+/**
+ * Search saved run pages without deriving totals from displayed rows.
+ */
+async fn runs(
+    ExtractState(state): ExtractState<Arc<State>>,
+    query: std::result::Result<Query<PageQuery>, QueryRejection>,
+) -> Result<Json<Value>> {
+    let Query(q) = query.map_err(|e| Error(StatusCode::BAD_REQUEST, e.body_text()))?;
+    blocking(state, false, move |s| {
+        crate::store::Store::open_read_only(&s.options.database)?
+            .application_runs(q.page, q.per_page, &q.search)
+            .map_err(Into::into)
+    })
+    .await
+}
+/**
+ * Replay a saved run without requiring original working-tree files.
+ */
+async fn run(
+    ExtractState(state): ExtractState<Arc<State>>,
+    path: std::result::Result<Path<i64>, PathRejection>,
+) -> Result<Json<Value>> {
+    let Path(id) = path.map_err(|e| Error(StatusCode::BAD_REQUEST, e.body_text()))?;
+    if id <= 0 {
+        return Err(Error(
+            StatusCode::BAD_REQUEST,
+            "Run ID must be positive".into(),
+        ));
+    }
+    blocking(state, false, move |s| super::operations::run(s, id)).await
+}
+/**
+ * Read an exact committed source window subject to registration and indexed-document checks.
+ */
+async fn source(
+    ExtractState(state): ExtractState<Arc<State>>,
+    query: std::result::Result<Query<SourceQuery>, QueryRejection>,
+) -> Result<Json<Value>> {
+    let Query(q) = query.map_err(|e| Error(StatusCode::BAD_REQUEST, e.body_text()))?;
+    blocking(state, false, move |s| super::source::source(s, q)).await
+}
+/**
+ * Normalize JSON parser and body-limit errors to the local API error envelope.
+ */
+fn body<T>(payload: std::result::Result<Json<T>, JsonRejection>) -> Result<Json<T>> {
+    payload.map_err(|e| Error(e.status(), e.body_text()))
+}
+/**
+ * Serve the committed frontend shell without exposing the local filesystem.
+ */
+async fn index() -> impl IntoResponse {
+    (
+        [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
+        include_bytes!("../../frontend/dist/index.html").as_slice(),
+    )
+}
+/**
+ * Serve the bundled React application as one fixed asset.
+ */
+async fn javascript() -> impl IntoResponse {
+    (
+        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+        include_bytes!("../../frontend/dist/assets/app.js").as_slice(),
+    )
+}
+/**
+ * Serve the bundled stylesheet as one fixed asset.
+ */
+async fn stylesheet() -> impl IntoResponse {
+    (
+        [(header::CONTENT_TYPE, "text/css; charset=utf-8")],
+        include_bytes!("../../frontend/dist/assets/app.css").as_slice(),
+    )
+}

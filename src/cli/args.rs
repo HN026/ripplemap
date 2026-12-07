@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 use ripplemap::impact;
 
-use super::{adapters, analyze, api, dependencies, health, repositories};
+use super::{adapters, analyze, api, dependencies, health, repositories, serve};
 
 #[derive(Parser)]
 #[command(
@@ -19,6 +19,8 @@ pub(super) struct Cli {
 
 #[derive(Subcommand)]
 pub(super) enum Command {
+    /// Launch the loopback application with bundled investigation screens.
+    Serve(serve::Serve),
     /// Explain adapter selection and supported checks without running external tools.
     Adapters {
         #[command(subcommand)]

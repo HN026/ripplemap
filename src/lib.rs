@@ -13,3 +13,5 @@ pub mod scip;
 pub mod store;
 
 pub mod collection;
+
+pub mod server;

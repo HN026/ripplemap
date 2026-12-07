@@ -6,6 +6,7 @@ mod dependencies;
 mod health;
 mod ingest;
 mod repositories;
+mod serve;
 mod snapshots;
 mod usages;
 
@@ -21,6 +22,7 @@ use args::{Cli, Command};
 pub fn run() -> Result<std::process::ExitCode> {
     let cli = Cli::parse();
     match cli.command {
+        Command::Serve(args) => serve::run(&cli.database, args),
         Command::Adapters { command } => adapters::run(command),
         Command::Health(args) => return health::run(&cli.database, args),
         Command::Analyze(args) => return analyze::run(&cli.database, args),
