@@ -17,6 +17,32 @@ Each snapshot records its repository, exact commit, successful index-generation
 time, indexer version, and SHA-256 digest. Index generation is an explicit external
 step. Ripplemap does not run an indexer during ingestion.
 
+## Local investigation app
+
+```sh
+cargo build --locked
+target/debug/ripplemap --database /path/to/evidence.sqlite3 serve \
+  --manifest /path/to/repositories.json --api-directory /path/to/api-artifacts
+```
+
+Open **http://127.0.0.1:7837** to inspect repositories, compare exact library APIs,
+run scoped compatibility health checks, and investigate saved evidence through
+searchable tables and commit-pinned source. The React app is bundled into the
+Rust binary; Node is only needed when editing/rebuilding frontend source or
+explicitly using TypeScript tooling.
+
+For a small offline example using the checked-in evidence:
+
+```sh
+python3 scripts/prepare-ui-demo.py --output /tmp/ripplemap-demo
+target/debug/ripplemap --database /tmp/ripplemap-demo/demo.sqlite3 serve \
+  --manifest /tmp/ripplemap-demo/repositories.json \
+  --api-directory /tmp/ripplemap-demo/apis
+```
+
+See [local application and demo](docs/local-application.md) for screen behavior,
+compiler opt-in, API contract, development commands and evidence/access limits.
+
 ## Install and import an index
 
 Requires Rust 1.95 or later and a C compiler for bundled SQLite. Git is required
