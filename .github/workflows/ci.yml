@@ -1,0 +1,44 @@
+name: Checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: Run the single disposable browser investigation flow
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: 1.95.0
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Stable Rust toolchain
+        run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt,clippy
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.2'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: cargo +1.95.0 fmt --check
+      - run: cargo +1.95.0 clippy --locked --all-targets -- -D warnings
+      - run: cargo +1.95.0 test --locked
+      - name: Frontend format, types and bundled assets
+        run: |
+          npm ci --prefix frontend --ignore-scripts --no-audit --no-fund
+          npm run format:check --prefix frontend
+          npm run build --prefix frontend
+          git diff --exit-code -- frontend/dist
+      - name: Browser prerequisites
+        if: github.event_name == 'workflow_dispatch' && inputs.browser
+        run: frontend/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser investigation smoke
+        if: github.event_name == 'workflow_dispatch' && inputs.browser
+        run: npm run test:browser --prefix frontend
