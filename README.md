@@ -27,7 +27,7 @@ target/debug/ripplemap --database /path/to/evidence.sqlite3 serve \
 
 Open **http://127.0.0.1:7837** to inspect repositories, compare exact library APIs,
 run scoped compatibility health checks, and investigate saved evidence through
-searchable tables and commit-pinned source. The React app is bundled into the
+searchable tables, interactive dependency/impact/health graphs, and commit-pinned source. The React app is bundled into the
 Rust binary; Node is only needed when editing/rebuilding frontend source or
 explicitly using TypeScript tooling.
 
@@ -42,6 +42,8 @@ target/debug/ripplemap --database /tmp/ripplemap-demo/demo.sqlite3 serve \
 
 See [local application and demo](docs/local-application.md) for screen behavior,
 compiler opt-in, API contract, development commands and evidence/access limits.
+See [evidence graphs](docs/graphs.md) for expansion, filters, relationship meanings
+and bounded display/coverage behavior.
 
 ## Install and import an index
 

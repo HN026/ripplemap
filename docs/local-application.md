@@ -80,6 +80,10 @@ The destination must not exist; preparation never overwrites an existing project
   existing report formats and are not invented. Failed request validation is
   displayed on its screen and is not represented as a successful saved run.
 
+Dependency, impact and health graphs offer bounded expansion, filters, minimap,
+static evidence-path highlighting and equivalent table navigation. See
+[evidence graphs](graphs.md) for supported relationships and limits.
+
 Tables are searchable/paginated. Saved-run search/pagination uses database-wide
 counts; other tables page the engine's supplied evidence subset. Totals and
 truncation remain visible. Snapshot choices show up to 100 per registered root
@@ -120,7 +124,7 @@ hidden side effects.
 
 The [OpenAPI contract](local-api.openapi.json) describes `/api/catalog`,
 `/api/inspect`, `/api/analyze`, `/api/health`, `/api/runs`, `/api/runs/{id}` and
-`/api/source`. Successful analysis/health responses preserve the original engine
+`/api/source`, plus read-only graph projections through `POST /api/graph`. Successful analysis/health responses preserve the original engine
 `{id, report}` wire format. HTTP 200 means the request completed, not that health
 is good or a change is safe. The report's status/coverage carries that meaning.
 Validation errors are structured `{error: {message}}` responses; command startup
@@ -168,7 +172,9 @@ npm run test:browser --prefix frontend
 
 One browser flow prepares the same offline fixture in a disposable directory,
 starts a loopback server, and checks analysis, health, source, saved replay,
-focus return, search, mobile layout and absence of external requests. Normal Rust
+focus return, search, graph expansion and matching table evidence, mobile layout
+and absence of external requests. A small in-memory graph check covers shared
+branches and cycles. Normal Rust
 checks exercise the production router in memory, including source/origin/header
 boundaries and accurate page totals, without opening a socket.
 
