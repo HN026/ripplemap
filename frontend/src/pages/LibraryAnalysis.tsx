@@ -110,7 +110,11 @@ export function LibraryAnalysis(props: PageProps) {
               Open saved run #{run.id} ↗
             </button>
           </div>
-          <AnalysisResult report={run.report} inspect={props.inspect} />
+          <AnalysisResult
+            runId={run.id}
+            report={run.report}
+            inspect={props.inspect}
+          />
         </>
       )}
     </>

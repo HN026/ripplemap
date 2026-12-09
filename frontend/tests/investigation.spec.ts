@@ -8,6 +8,17 @@ test("analysis, health, saved evidence and keyboard inspection", async ({
 }) => {
   const errors: string[] = [];
   const external: string[] = [];
+  const expansions: unknown[] = [];
+  page.on("console", (m) => {
+    if (
+      m.type() === "error" &&
+      /Content Security Policy|Refused to/.test(m.text())
+    )
+      errors.push(m.text());
+  });
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/graph")) expansions.push(r.postDataJSON());
+  });
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("request", (request) => {
     if (!request.url().startsWith("http://127.0.0.1:7841"))
@@ -21,6 +32,31 @@ test("analysis, health, saved evidence and keyboard inspection", async ({
   await expect(
     page.getByRole("region", { name: "Root evidence coverage", exact: true }),
   ).toBeVisible();
+  const dependencyGraph = page.getByRole("region", {
+    name: "dependency graph investigation",
+    exact: true,
+  });
+  await dependencyGraph
+    .getByRole("button", { name: /^Expand consumer / })
+    .click();
+  await dependencyGraph
+    .getByRole("button", { name: "Fit View", exact: true })
+    .click();
+  await dependencyGraph
+    .getByRole("button", { name: /^Expand example.com\/ripplemap\/consumer@/ })
+    .click();
+  await dependencyGraph
+    .getByRole("button", { name: "Show graph tables", exact: true })
+    .click();
+  const dependencyEdge = dependencyGraph
+    .getByRole("region", { name: "Graph relationships", exact: true })
+    .getByRole("row")
+    .filter({ hasText: "package dependency" });
+  await dependencyEdge
+    .getByRole("button", { name: "Inspect relationship" })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("v1.0.0");
+  await page.keyboard.press("Escape");
   await page
     .getByRole("link", { name: "Library analysis", exact: true })
     .click();
@@ -42,6 +78,48 @@ test("analysis, health, saved evidence and keyboard inspection", async ({
       .getByRole("region", { name: "API changes", exact: true })
       .getByText("Removed", { exact: true }),
   ).toBeVisible();
+  const graph = page.getByRole("region", {
+    name: "impact graph investigation",
+    exact: true,
+  });
+  await expect(graph.locator(".react-flow__node")).toHaveCount(1);
+  await graph.getByRole("button", { name: /^Expand Removed/ }).click();
+  await expect(graph.locator(".react-flow__node")).toHaveCount(2);
+  await graph.getByRole("button", { name: /^Expand consumer/ }).click();
+  await expect(graph.locator(".react-flow__node")).toHaveCount(3);
+  await graph.getByRole("button", { name: "Fit View", exact: true }).click();
+  expect(expansions.some((q: any) => q.query.parent && q.dataset)).toBe(true);
+  await graph
+    .getByRole("button", { name: "consumer.go:9:27", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("observed_reference");
+  await page.keyboard.press("Escape");
+  await expect(graph.locator(".react-flow__edge.selected")).toHaveCount(2);
+  await graph.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: test.info().outputPath("impact-graph.png") });
+  await graph
+    .getByRole("button", { name: "Show graph tables", exact: true })
+    .click();
+  await graph
+    .getByRole("button", { name: "Inspect consumer.go:9:27", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("observed_reference");
+  await page.getByRole("link", { name: "View indexed source" }).click();
+  await expect(page.getByLabel("Committed source")).toContainText(
+    "lib.Removed",
+  );
+  await page.keyboard.press("Escape");
+  await graph.getByRole("button", { name: /^Collapse Removed/ }).click();
+  await expect(
+    graph
+      .getByRole("region", { name: "Graph nodes", exact: true })
+      .locator("tbody tr"),
+  ).toHaveCount(1);
+  await graph
+    .getByLabel("Graph package", { exact: true })
+    .fill("no-such-package");
+  await graph.getByRole("button", { name: "Apply graph filters" }).click();
+  await expect(graph).toContainText("No recorded nodes match");
   await page.getByRole("button", { name: "Explain change" }).click();
   await expect(page.getByRole("dialog")).toContainText(
     "removed_public_binding",
@@ -102,6 +180,25 @@ test("analysis, health, saved evidence and keyboard inspection", async ({
   await page.screenshot({
     path: test.info().outputPath("health-overview.png"),
   });
+  const healthGraph = page.getByRole("region", {
+    name: "health graph investigation",
+    exact: true,
+  });
+  await healthGraph
+    .getByRole("button", { name: /^Expand unsupported / })
+    .click();
+  await healthGraph
+    .getByRole("button", { name: "Show graph tables", exact: true })
+    .click();
+  await healthGraph
+    .getByRole("region", { name: "Graph nodes", exact: true })
+    .getByRole("row")
+    .filter({ hasText: "diagnostic · unsupported" })
+    .first()
+    .getByRole("button", { name: /^Inspect / })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("unknown");
+  await page.keyboard.press("Escape");
   await roots.getByRole("button", { name: "Inspect checks" }).first().click();
   await expect(page.getByRole("dialog")).toContainText("Enabled checks");
   await page.keyboard.press("Escape");
@@ -162,4 +259,46 @@ test("analysis, health, saved evidence and keyboard inspection", async ({
   });
   expect(errors).toEqual([]);
   expect(external).toEqual([]);
+});
+
+/**
+ * Collapse shared cyclic evidence without deleting another expanded parent's child or inventing a path.
+ */
+test("shared graph branches and cycles retain exact visible ancestry", async () => {
+  const { visible, pathTo } = await import("../src/graph/model");
+  const node = (id: string) =>
+    ({ id, label: id, children: 1 }) as import("../src/graph/model").Item;
+  const link = (source: string, target: string) =>
+    ({
+      id: source + target,
+      source,
+      target,
+    }) as import("../src/graph/model").Link;
+  const root = {
+    nodes: [node("a"), node("b")],
+  } as import("../src/graph/model").Page;
+  const state = {
+    root,
+    pages: {
+      a: [{ nodes: [node("a"), node("c")], edges: [link("a", "c")] }],
+      b: [{ nodes: [node("b"), node("c")], edges: [link("b", "c")] }],
+      c: [{ nodes: [node("c"), node("a")], edges: [link("c", "a")] }],
+    } as import("../src/graph/model").State["pages"],
+    expanded: new Set(["a", "b", "c"]),
+  };
+  expect(
+    visible(state)
+      .nodes.map((n) => n.id)
+      .sort(),
+  ).toEqual(["a", "b", "c"]);
+  state.expanded.delete("a");
+  const shown = visible(state);
+  expect(shown.nodes.map((n) => n.id).sort()).toEqual(["a", "b", "c"]);
+  expect([...pathTo("c", root.nodes, shown.edges)]).toEqual(["bc"]);
+  state.expanded.delete("b");
+  expect(
+    visible(state)
+      .nodes.map((n) => n.id)
+      .sort(),
+  ).toEqual(["a", "b"]);
 });

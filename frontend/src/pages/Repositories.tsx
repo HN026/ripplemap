@@ -1,3 +1,5 @@
+import { GraphExplorer } from "../graph/Explorer";
+import type { GraphSource } from "../graph/model";
 import React, { useState } from "react";
 import { request } from "../api";
 import { Badge, Commit, Empty, Failure, Loading, Table } from "../components";
@@ -14,6 +16,7 @@ export function Repositories({
   setSelection,
   inspect,
 }: PageProps) {
+  const [graphSource, setGraphSource] = useState<GraphSource>();
   const [report, setReport] = useState<Report>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,11 +27,13 @@ export function Repositories({
     setBusy(true);
     setError("");
     try {
+      const captured = selected(selection);
       setReport(
         await request<Report>("/api/inspect", {
-          selection: selected(selection),
+          selection: captured,
         }),
       );
+      setGraphSource({ kind: "collection", selection: captured });
     } catch (e) {
       setError(String(e instanceof Error ? e.message : e));
     } finally {
@@ -130,6 +135,13 @@ export function Repositories({
           </tr>
         )}
       />
+      {graphSource && (
+        <GraphExplorer
+          source={graphSource}
+          mode="dependency"
+          inspect={inspect}
+        />
+      )}
       {report && (
         <>
           <div className="notice">

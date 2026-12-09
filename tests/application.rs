@@ -208,6 +208,50 @@ fn local_application_reuses_engine_and_restricts_evidence_access() -> Result<()>
     let ts:Value=serde_json::from_str(&ts)?;
     assert_eq!(ts["report"]["comparison"]["changes"][0]["export"],"legacy");
     assert_eq!(ts["report"]["findings"][0]["observed_references"],2);
+    for (id, mode) in [(&run["id"], "impact"), (&ts["id"], "impact"), (&page["items"][0]["id"], "health")] {
+        let graph_request = json!({"source":{"kind":"run","id":id},"query":{"mode":mode,"limit":1}});
+        let (status, data) = http(&server,"POST","/api/graph",Some(graph_request.clone()),&headers).await?;
+        assert_eq!(status,200,"{data}");
+        let root:Value=serde_json::from_str(&data)?;
+        assert_eq!(root["nodes"].as_array().unwrap().len(),1);
+        assert!(root["edges"].as_array().unwrap().is_empty());
+        assert!(root["known_nodes"].as_u64().unwrap() > 1);
+        let mut expansion=graph_request.clone();
+        expansion["dataset"]=root["dataset"].clone();
+        expansion["query"]["parent"]=root["nodes"][0]["id"].clone();
+        let (status,data)=http(&server,"POST","/api/graph",Some(expansion.clone()),&headers).await?;
+        assert_eq!(status,200,"{data}");
+        let child:Value=serde_json::from_str(&data)?;
+        assert_eq!(child["dataset"],root["dataset"]);
+        assert!(!child["edges"].as_array().unwrap().is_empty());
+        assert!(child["nodes"].as_array().unwrap().len() <= 2);
+        expansion["dataset"]=json!("obsolete");
+        assert_eq!(http(&server,"POST","/api/graph",Some(expansion),&headers).await?.0,409);
+        if mode=="impact" {
+            let mut truncated=if id==&run["id"] {run["report"].clone()}else{ts["report"].clone()};
+            let mut candidate=truncated.clone();
+            candidate["findings"][0]["candidate_references"]=candidate["findings"][0]["observed_references"].clone();
+            candidate["findings"][0]["observed_references"]=json!(0);
+            let candidate_graph=ripplemap::graph::from_saved(candidate,ripplemap::graph::Mode::Impact)?;
+            let candidate_page=candidate_graph.page(&serde_json::from_value(json!({"mode":"impact","parent":root["nodes"][0]["id"]}))?)?;
+            assert!(candidate_page.incomplete);
+            assert!(candidate_page.edges.iter().all(|e| e.kind=="inferred_candidate"));
+            truncated["truncated"]=json!(true);
+            truncated["findings"][0]["truncated"]=json!(true);
+            truncated["findings"][0]["references"]=json!([]);
+            let graph=ripplemap::graph::from_saved(truncated,ripplemap::graph::Mode::Impact)?;
+            let result=graph.page(&serde_json::from_value(json!({"mode":"impact"}))?)?;
+            assert!(result.source_truncated);
+            assert_eq!(result.known_nodes,1,"must not refill saved omissions from current indexes");
+        }
+    }
+    let inventory=json!({"source":{"kind":"collection","selection":selection},"query":{"mode":"dependency"}});
+    let (status,data)=http(&server,"POST","/api/graph",Some(inventory.clone()),&headers).await?;
+    assert_eq!(status,200,"{data}");
+    let mut invalid=inventory.clone();invalid["query"]["mode"]=json!("health");
+    assert_eq!(http(&server,"POST","/api/graph",Some(invalid),&headers).await?.0,422);
+    let mut invalid=inventory;invalid["query"]["limit"]=json!(101);
+    assert_eq!(http(&server,"POST","/api/graph",Some(invalid),&headers).await?.0,422);
     let source = format!("/api/source?repository=consumer&commit={commit}&path=consumer.go&line=9");
     let (status, body) = http(&server, "GET", &source, None, &[]).await?;
     assert_eq!(status, 200, "{body}");

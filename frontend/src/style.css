@@ -903,3 +903,52 @@ footer {
     animation: none;
   }
 }
+
+.graph-canvas {
+  height: 540px;
+  width: 100%;
+  margin: 1rem 0;
+  background: #f5f7fa;
+  color: #152936;
+}
+.graph-node {
+  width: 250px;
+  padding: 12px;
+  border: 1px solid #91a9b6;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 2px 5px #15293618;
+  display: grid;
+  gap: 8px;
+}
+.graph-node button {
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
+}
+.graph-node small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.graph-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.graph-paging {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.graph-explorer {
+  min-width: 0;
+}
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #b45212;
+  stroke-width: 3;
+}
+.react-flow__controls .react-flow__controls-button {
+  padding: 0;
+  border-radius: 0;
+  color: #263b50;
+}

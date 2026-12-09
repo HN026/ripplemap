@@ -1,3 +1,4 @@
+import { GraphExplorer } from "./graph/Explorer";
 import React from "react";
 import type { EvidenceView, Report } from "./types";
 import { Badge, Commit, Empty, Table } from "./components";
@@ -7,9 +8,11 @@ import { Badge, Commit, Empty, Table } from "./components";
  */
 export function AnalysisResult({
   report,
+  runId,
   inspect,
 }: {
   report: Report;
+  runId?: number;
   inspect: (value: EvidenceView) => void;
 }) {
   const changes =
@@ -47,6 +50,13 @@ export function AnalysisResult({
   ];
   return (
     <>
+      {runId !== undefined && (
+        <GraphExplorer
+          source={{ kind: "run", id: runId }}
+          mode="impact"
+          inspect={inspect}
+        />
+      )}
       <div className="stats">
         <div>
           <span>Observed affected roots</span>

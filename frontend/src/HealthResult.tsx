@@ -1,3 +1,4 @@
+import { GraphExplorer } from "./graph/Explorer";
 import React from "react";
 import type { EvidenceView, Member, Report, Diagnostic } from "./types";
 import { Badge, Commit, Table } from "./components";
@@ -17,9 +18,11 @@ function diagnostics(member: Member): Diagnostic[] {
  */
 export function HealthResult({
   report,
+  runId,
   inspect,
 }: {
   report: Report;
+  runId?: number;
   inspect: (v: EvidenceView) => void;
 }) {
   const members = report.members ?? [];
@@ -38,6 +41,13 @@ export function HealthResult({
   );
   return (
     <>
+      {runId !== undefined && (
+        <GraphExplorer
+          source={{ kind: "run", id: runId }}
+          mode="health"
+          inspect={inspect}
+        />
+      )}
       <div className="result-heading">
         <h2>Repository compatibility</h2>
         <Badge value={report.status ?? "unknown"} />

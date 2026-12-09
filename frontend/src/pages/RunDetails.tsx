@@ -149,9 +149,13 @@ export function RunDetails({
             )}
           />
           {health ? (
-            <HealthResult report={health} inspect={inspect} />
+            <HealthResult runId={run.id} report={health} inspect={inspect} />
           ) : run.report.findings ? (
-            <AnalysisResult report={run.report} inspect={inspect} />
+            <AnalysisResult
+              runId={run.id}
+              report={run.report}
+              inspect={inspect}
+            />
           ) : (
             <Empty title="Historical report has a different native shape">
               <p>

@@ -99,7 +99,7 @@ impl Member {
     /**
      * Identify unavailable or unresolved required evidence without treating a concrete violation as a gap.
      */
-    pub(super) fn has_evidence_gaps(&self) -> bool {
+    pub(crate) fn has_evidence_gaps(&self) -> bool {
         !self.gaps.is_empty()
             || self.evidence.as_ref().is_none_or(|e| {
                 e.dependencies

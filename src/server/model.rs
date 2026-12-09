@@ -95,3 +95,24 @@ pub(super) fn manifest(path: &std::path::Path) -> anyhow::Result<RepositoryManif
         })
     }
 }
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum GraphSource {
+    Collection {
+        selection: ConsumerManifest,
+        #[serde(default = "age")]
+        max_index_age_days: u32,
+    },
+    Run {
+        id: i64,
+    },
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GraphRequest {
+    pub source: GraphSource,
+    pub query: crate::graph::Query,
+    pub dataset: Option<String>,
+}

@@ -25,6 +25,7 @@ pub(super) fn router(state: Arc<State>) -> Router {
         .route("/assets/app.js", get(javascript))
         .route("/assets/app.css", get(stylesheet))
         .route("/api/catalog", get(catalog))
+        .route("/api/graph", post(graph))
         .route("/api/inspect", post(inspect))
         .route("/api/analyze", post(analyze))
         .route("/api/health", post(health))
@@ -204,4 +205,15 @@ async fn stylesheet() -> impl IntoResponse {
         [(header::CONTENT_TYPE, "text/css; charset=utf-8")],
         include_bytes!("../../frontend/dist/assets/app.css").as_slice(),
     )
+}
+
+/**
+ * Expand bounded graph neighbors using the same local origin, JSON and engine-slot guards.
+ */
+async fn graph(
+    ExtractState(state): ExtractState<Arc<State>>,
+    payload: std::result::Result<Json<GraphRequest>, JsonRejection>,
+) -> Result<Json<Value>> {
+    let Json(request) = body(payload)?;
+    blocking(state, false, move |s| super::operations::graph(s, request)).await
 }

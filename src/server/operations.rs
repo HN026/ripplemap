@@ -123,3 +123,50 @@ pub(super) fn run(state: &State, id: i64) -> Result<Value> {
         .map_err(|e| Error(StatusCode::NOT_FOUND, format!("{e:#}")))?;
     Ok(json!({"id":id,"report":report}))
 }
+
+/**
+ * Page a shared evidence graph without rerunning saved analyses, compilers or indexers.
+ */
+pub(super) fn graph(state: &State, request: super::model::GraphRequest) -> Result<Value> {
+    let store = Store::open_read_only(&state.options.database)?;
+    let view = match request.source {
+        super::model::GraphSource::Collection {
+            selection,
+            max_index_age_days,
+        } => {
+            super::error::require(
+                request.query.mode == crate::graph::Mode::Dependency,
+                "Collection inventory supports dependency mode; impact and health require an exact saved run",
+            )?;
+            let manifest = super::model::manifest(&state.options.manifest)?;
+            let report = collection::inspect(
+                &store,
+                &manifest,
+                &selection,
+                max_index_age_days,
+                1000,
+                None,
+            )?;
+            crate::graph::from_collection(&report, request.query.mode)?
+        }
+        super::model::GraphSource::Run { id } => {
+            let report = store
+                .run_record(id)
+                .map_err(|e| Error(StatusCode::NOT_FOUND, format!("{e:#}")))?;
+            crate::graph::from_saved(report, request.query.mode)?
+        }
+    };
+    let page = view.page(&request.query)?;
+    if request
+        .dataset
+        .as_ref()
+        .is_some_and(|expected| expected != &page.dataset)
+    {
+        return Err(Error(
+            StatusCode::CONFLICT,
+            "Evidence changed during expansion. Reload the graph to use one consistent dataset."
+                .into(),
+        ));
+    }
+    Ok(serde_json::to_value(page).map_err(anyhow::Error::from)?)
+}

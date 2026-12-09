@@ -110,7 +110,11 @@ export function RepositoryHealth(props: PageProps) {
               Open saved run #{run.id} ↗
             </button>
           </div>
-          <HealthResult report={run.report} inspect={props.inspect} />
+          <HealthResult
+            runId={run.id}
+            report={run.report}
+            inspect={props.inspect}
+          />
         </>
       )}
     </>
