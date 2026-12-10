@@ -73,6 +73,6 @@ pub(super) fn catalog(state: &super::State) -> Result<Value> {
         repositories.push(json!({"id":repository.id,"path":repository.path,"snapshots":snapshots,"snapshots_total":total}));
     }
     Ok(
-        json!({"format_version":1,"repositories":repositories,"apis":state.artifacts.values().map(|a| &a.summary).collect::<Vec<_>>(),"capabilities":crate::adapters::capabilities(),"compiler_options":{"typescript":state.options.typescript_compiler.is_some(),"go":state.options.go_compiler.is_some()},"scope_notes":["Only registered roots and explicitly selected commits are analyzed.",crate::impact::COVERAGE_NOTE]}),
+        json!({"format_version":1,"repositories":repositories,"apis":state.artifacts.values().map(|a| &a.summary).collect::<Vec<_>>(),"capabilities":crate::adapters::capabilities(),"upgrade_options":{"typescript":state.options.upgrade_tools.is_some(),"go":false},"compiler_options":{"typescript":state.options.typescript_compiler.is_some(),"go":state.options.go_compiler.is_some()},"scope_notes":["Only registered roots and explicitly selected commits are analyzed.",crate::impact::COVERAGE_NOTE]}),
     )
 }

@@ -1,3 +1,4 @@
+import { UpgradeCheck } from "./pages/UpgradeCheck";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { request } from "./api";
@@ -136,6 +137,8 @@ function App() {
                 <Repositories {...props} />
               ) : view === "analysis" ? (
                 <LibraryAnalysis {...props} />
+              ) : view === "upgrade" ? (
+                <UpgradeCheck {...props} />
               ) : view === "health" ? (
                 <RepositoryHealth {...props} />
               ) : view === "run" && runId > 0 ? (

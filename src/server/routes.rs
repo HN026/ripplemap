@@ -26,6 +26,8 @@ pub(super) fn router(state: Arc<State>) -> Router {
         .route("/assets/app.css", get(stylesheet))
         .route("/api/catalog", get(catalog))
         .route("/api/graph", post(graph))
+        .route("/api/upgrade-check", post(upgrade))
+        .route("/api/upgrade-check/cancel", post(cancel_upgrade))
         .route("/api/inspect", post(inspect))
         .route("/api/analyze", post(analyze))
         .route("/api/health", post(health))
@@ -64,7 +66,8 @@ async fn blocking(
         Some(state.mutation.clone().try_acquire_owned().map_err(|_| {
             Error(
                 StatusCode::CONFLICT,
-                "Another analysis or health request is running; retry after it completes".into(),
+                "Another analysis, health or upgrade request is running; retry after it completes"
+                    .into(),
             )
         })?)
     } else {
@@ -216,4 +219,25 @@ async fn graph(
 ) -> Result<Json<Value>> {
     let Json(request) = body(payload)?;
     blocking(state, false, move |s| super::operations::graph(s, request)).await
+}
+
+/**
+ * Execute an authorized preview through the existing single-mutator engine guard.
+ */
+async fn upgrade(
+    ExtractState(state): ExtractState<Arc<State>>,
+    payload: std::result::Result<Json<super::upgrade::Request>, JsonRejection>,
+) -> Result<Json<Value>> {
+    let Json(request) = body(payload)?;
+    blocking(state, true, move |s| super::upgrade::check(s, request)).await
+}
+/**
+ * Deliver cancellation immediately while the preview occupies a blocking worker.
+ */
+async fn cancel_upgrade(
+    ExtractState(state): ExtractState<Arc<State>>,
+    payload: std::result::Result<Json<super::upgrade::Cancel>, JsonRejection>,
+) -> Result<Json<Value>> {
+    let Json(request) = body(payload)?;
+    super::upgrade::cancel(&state, request).map(Json)
 }

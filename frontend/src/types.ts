@@ -36,6 +36,7 @@ export interface Capability {
   reason?: string;
 }
 export interface Catalog {
+  upgrade_options?: { typescript: boolean; go: boolean };
   repositories: RegisteredRoot[];
   apis: ApiChoice[];
   capabilities: { adapter: string; capabilities: Capability[] }[];

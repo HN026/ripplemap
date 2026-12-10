@@ -11,6 +11,7 @@ pub(crate) fn capabilities() -> Vec<Capability> {
         ("go_consistency", "exact source, dependency and semantic snapshot evidence", Support::Conditional, "SCIP generation metadata is caller-attested; complete index contents are not authenticated"),
         ("index_age", "recorded index time and explicit freshness threshold", Support::Conditional, "Missing/stale/future evidence is unknown"),
         ("go_compiler", "explicit offline go build in a clean exact checkout", Support::Conditional, "No installs/downloads or project scripts; recorded configuration only, not runtime compatibility"),
+        ("upgrade_check", "Go dependency upgrade previews", Support::Unsupported, "Only TypeScript/npm disposable upgrade previews are implemented"),
         ("go_signature", "general Go signature/interface/ABI compatibility", Support::Unsupported, "Only removed named functions are classified"),
     ].into_iter().map(|(operation, construct, support, reason)| Capability { id: format!("go-modules:{operation}"), ecosystem: "gomod".into(), source_language: Some("go".into()), operation: operation.into(), construct: construct.into(), support, reason: Some(reason.into()) }).collect()
 }

@@ -32,6 +32,19 @@ const child = spawn(
     join(fixture, "repositories.json"),
     "--api-directory",
     join(fixture, "apis"),
+    ...(process.env.RIPPLEMAP_UPGRADE_ACCEPTANCE === "1"
+      ? [
+          "--upgrade-npm",
+          process.env.RIPPLEMAP_NPM ?? "npm",
+          "--upgrade-node",
+          join(root, "node_modules/node/bin/node"),
+          "--upgrade-helper",
+          join(root, "scripts/check-upgrade-typescript.mjs"),
+          "--upgrade-offline",
+          "--upgrade-candidate-archive",
+          join(fixture, "checkout/upgrade-consumer/packaged-2.0.0.tgz"),
+        ]
+      : []),
     "--listen",
     "127.0.0.1:7841",
   ],

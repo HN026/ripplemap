@@ -232,6 +232,72 @@ test("analysis, health, saved evidence and keyboard inspection", async ({
   await expect(
     page.getByRole("region", { name: "Package-root health", exact: true }),
   ).toContainText("go-dependencies-v1");
+  await page
+    .getByRole("link", { name: "Upgrade preview", exact: true })
+    .click();
+  await page
+    .getByRole("combobox", { name: "Upgrade repository", exact: true })
+    .selectOption("upgrade-consumer");
+  await page
+    .getByLabel("Dependency name", { exact: true })
+    .fill("@ripplemap/packaged");
+  await page
+    .getByLabel("Candidate exact version", { exact: true })
+    .fill("2.0.0");
+  await expect(
+    page.getByRole("button", {
+      name: "Preview dependency upgrade",
+      exact: true,
+    }),
+  ).toBeDisabled();
+  if (catalog.upgrade_options?.typescript) {
+    await page
+      .getByRole("checkbox", { name: /Allow dependency installation/ })
+      .check();
+    await page
+      .getByRole("checkbox", { name: /Allow the configured trusted/ })
+      .check();
+    await page
+      .getByRole("button", { name: "Preview dependency upgrade", exact: true })
+      .click();
+    const upgrade = page.getByRole("region", {
+      name: "Upgrade preview result",
+      exact: true,
+    });
+    await expect(upgrade).toContainText("new candidate failures", {
+      timeout: 30000,
+    });
+    await expect(upgrade).toContainText("Workspace cleanup: removed");
+    await upgrade
+      .getByRole("button", { name: "Inspect candidate execution", exact: true })
+      .click();
+    await expect(page.getByRole("dialog")).toContainText("--ignore-scripts");
+    await page.keyboard.press("Escape");
+    await upgrade
+      .getByRole("button", { name: "Inspect diagnostic", exact: true })
+      .first()
+      .click();
+    await expect(page.getByRole("dialog")).toContainText("utf-16");
+    await page.getByRole("link", { name: /^View indexed source/ }).click();
+    await expect(page.getByLabel("Committed source")).toContainText(
+      "legacy as renamed",
+    );
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: /Open saved upgrade run/ }).click();
+    await expect(
+      page.getByRole("region", { name: "Upgrade preview result", exact: true }),
+    ).toContainText("new candidate failures");
+    await page
+      .getByRole("heading", { name: "Baseline versus candidate", exact: true })
+      .evaluate((e) => e.scrollIntoView({ block: "start" }));
+    await page.screenshot({
+      path: test.info().outputPath("upgrade-comparison.png"),
+    });
+  } else {
+    await expect(
+      page.getByText("Upgrade tools are unavailable.", { exact: false }),
+    ).toBeVisible();
+  }
   await page.goto(sourceHref!);
   await expect(page.getByLabel("Committed source")).toContainText(
     "lib.Removed",

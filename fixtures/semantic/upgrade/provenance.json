@@ -1,0 +1,11 @@
+{
+  "description": "Same consumer source and package identities as the real packaged fixture index; dependency transport changes to self-contained tarballs. No new index is claimed.",
+  "regenerate": "python3 scripts/regenerate-upgrade-fixture.py",
+  "sha256": {
+    "fixtures/semantic/packaged/consumer-v1/index.scip": "1c49506754293ce4ceaaf2366a9d44069f2513d0754c2ea3e5ece639371aeffb",
+    "fixtures/semantic/packaged/consumer-v1/src/index.ts": "9d4025ac3adca5714bd7fbca7aeda7bb6a845ce8e4fe4fabc389cd3b3eec3cfa",
+    "fixtures/semantic/upgrade/library-1.0.0.tgz": "78b70b310c03dd5fa7e00c4a10b875d15a887474ef98fa48ca9f2d3e44696b5e",
+    "fixtures/semantic/upgrade/packaged-1.0.0.tgz": "9f5e43b1c16780c22811fa5d6b70af831ecdd575d28edeac93c98a7ca7f5d7f8",
+    "fixtures/semantic/upgrade/packaged-2.0.0.tgz": "bfb549f013f680f986f98f90cd7e2cb8c52c60e94f66f28c13f840ee2181b402"
+  }
+}

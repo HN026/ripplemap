@@ -8,6 +8,7 @@ mod ingest;
 mod repositories;
 mod serve;
 mod snapshots;
+mod upgrade;
 mod usages;
 
 use anyhow::Result;
@@ -24,6 +25,7 @@ pub fn run() -> Result<std::process::ExitCode> {
     match cli.command {
         Command::Serve(args) => serve::run(&cli.database, args),
         Command::Adapters { command } => adapters::run(command),
+        Command::UpgradeCheck(args) => return upgrade::run(&cli.database, args),
         Command::Health(args) => return health::run(&cli.database, args),
         Command::Analyze(args) => return analyze::run(&cli.database, args),
         Command::Runs { command } => analyze::runs(&cli.database, command),

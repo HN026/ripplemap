@@ -22,7 +22,7 @@ pub struct UsageReport {
     pub coverage_note: &'static str,
 }
 
-#[derive(Debug, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Usage {
     pub snapshot_id: i64,
     pub repository: String,

@@ -37,6 +37,7 @@ def checkout(work):
         shutil.copytree(ROOT / "fixtures/semantic" / name, directory / "fixtures/semantic" / name)
     for name in ["library-base", "library-head", "consumer"]:
         shutil.copytree(ROOT / "fixtures/go" / name, directory / "go" / name)
+    shutil.copytree(ROOT / "fixtures/semantic/upgrade", directory / "upgrade-consumer")
     unsupported = directory / "unsupported"
     unsupported.mkdir()
     (unsupported / "pyproject.toml").write_text("[project]\nname = 'consumer'\nversion = '0.1.0'\n")
@@ -61,6 +62,7 @@ def prepare(work):
     write(library_manifest, {"schema_version": 1, "repositories": libraries})
     registered = [{"id": "typescript-consumer", "path": str(directory / "fixtures/semantic/removed-consumer")}, {"id": "consumer", "path": str(directory / "go/consumer")}, {"id": "unsupported", "path": str(directory / "unsupported")}]
     manifest = work / "repositories.json"
+    registered.append({"id":"upgrade-consumer","path":str(directory / "upgrade-consumer")})
     write(manifest, {"schema_version": 1, "repositories": registered})
     go_provenance = json.loads((ROOT / "fixtures/go/evidence/provenance.json").read_text())
     for name in ["library-base", "library-head", "consumer", "typescript-consumer"]:
@@ -79,6 +81,9 @@ def prepare(work):
         else:
             version = "v1.0.0" if name == "library-base" else "v1.1.0"
             command([*cli, "api", "extract", "--adapter", "go-modules", "--manifest", library_manifest, "--repository", name, "--commit", commit, "--package-version", version, "--evidence", evidence, "--output", api_dir / f"{name}.json"])
+    packaged_provenance=json.loads((ROOT / "fixtures/semantic/packaged/provenance.json").read_text())
+    command([*cli,"ingest","--scip",ROOT / "fixtures/semantic/packaged/consumer-v1/index.scip","--repository","upgrade-consumer","--commit",commit,"--indexed-at",packaged_provenance["generated_at"]])
+    command([*cli,"dependencies","scan","--manifest",manifest,"--repository","upgrade-consumer","--commit",commit])
     write(work / "demo.json", {"prepared_at": datetime.now(timezone.utc).isoformat(), "commit": commit, "database": str(database), "manifest": str(manifest), "api_directory": str(api_dir), "provenance": "Real checked-in SCIP and Go tool outputs copied into an isolated Git fixture. The copied-source commit is a fixture attestation; original successful index-generation times are retained. No new semantic index or compiler execution is claimed."})
 
 

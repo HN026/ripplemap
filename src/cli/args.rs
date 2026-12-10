@@ -19,6 +19,8 @@ pub(super) struct Cli {
 
 #[derive(Subcommand)]
 pub(super) enum Command {
+    /// Compare a dependency upgrade in disposable TypeScript/npm workspaces.
+    UpgradeCheck(super::upgrade::Upgrade),
     /// Launch the loopback application with bundled investigation screens.
     Serve(serve::Serve),
     /// Explain adapter selection and supported checks without running external tools.

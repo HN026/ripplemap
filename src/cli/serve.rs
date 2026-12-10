@@ -8,6 +8,18 @@ use std::{
 pub(super) struct Serve {
     #[arg(long, default_value = "ripplemap.json")]
     manifest: PathBuf,
+    /// Allow this trusted npm binary for explicitly authorized disposable upgrade checks.
+    #[arg(long, requires = "upgrade_helper")]
+    upgrade_npm: Option<PathBuf>,
+    #[arg(long, requires = "upgrade_npm")]
+    upgrade_helper: Option<PathBuf>,
+    #[arg(long, default_value = "node")]
+    upgrade_node: PathBuf,
+    #[arg(long, requires = "upgrade_npm")]
+    upgrade_offline: bool,
+    /// Explicit trusted local candidate tarball for offline previews; the requested package/version is still validated.
+    #[arg(long, requires = "upgrade_npm")]
+    upgrade_candidate_archive: Option<PathBuf>,
     /// Explicit directory of pre-extracted public API JSON artifacts, loaded at startup.
     #[arg(long)]
     api_directory: Option<PathBuf>,
@@ -31,6 +43,14 @@ pub(super) struct Serve {
 pub(super) fn run(database: &Path, args: Serve) -> anyhow::Result<()> {
     ripplemap::server::serve(ripplemap::server::Options {
         database: database.into(),
+        upgrade_tools: args.upgrade_npm.map(|npm| ripplemap::upgrade::Tools {
+            npm,
+            node: args.upgrade_node,
+            helper: args.upgrade_helper.unwrap(),
+            candidate_archive: args.upgrade_candidate_archive,
+            timeout_seconds: 120,
+            offline: args.upgrade_offline,
+        }),
         manifest: args.manifest,
         api_directory: args.api_directory,
         listen: args.listen,

@@ -17,3 +17,5 @@ pub mod collection;
 pub mod server;
 
 pub mod graph;
+
+pub mod upgrade;

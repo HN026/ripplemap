@@ -3,30 +3,12 @@ mod process;
 use crate::health::{Compiler, CompilerEvidence, Diagnostic, Report, Status};
 use crate::{
     dependencies::DependencyReport,
-    npm,
     repository::{Repository, Revision},
 };
 use anyhow::{Result, ensure};
-use serde::Deserialize;
 use serde_json::json;
 
-#[derive(Deserialize)]
-struct Output {
-    status: String,
-    message: String,
-    typescript_version: String,
-    diagnostics: Vec<CompilerDiagnostic>,
-    diagnostics_total: usize,
-    files: Vec<npm::EvidenceFile>,
-}
-#[derive(Deserialize)]
-struct CompilerDiagnostic {
-    code: u32,
-    dependency: Option<String>,
-    path: Option<String>,
-    start: Option<crate::impact::Position>,
-    message: String,
-}
+use crate::adapters::typescript::compiler::{CompilerDiagnostic, Output};
 
 /**
  * Initialize compiler evidence and convert execution errors into health diagnostics.

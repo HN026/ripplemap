@@ -5,6 +5,7 @@ use std::{
     io::{Read, Seek},
     path::Path,
     process::{Command, Stdio},
+    sync::atomic::{AtomicBool, Ordering},
     thread,
     time::{Duration, Instant},
 };
@@ -34,6 +35,51 @@ pub fn run(
     environment: &BTreeMap<String, String>,
     timeout_seconds: u32,
 ) -> Execution {
+    execute(
+        program,
+        args,
+        cwd,
+        environment,
+        timeout_seconds,
+        &AtomicBool::new(false),
+        false,
+    )
+}
+
+/**
+ * Execute an authorized tool while observing cooperative cancellation between bounded process polls.
+ */
+pub fn run_with_cancel(
+    program: &Path,
+    args: &[String],
+    cwd: &Path,
+    environment: &BTreeMap<String, String>,
+    timeout_seconds: u32,
+    cancelled: &AtomicBool,
+) -> Execution {
+    execute(
+        program,
+        args,
+        cwd,
+        environment,
+        timeout_seconds,
+        cancelled,
+        true,
+    )
+}
+
+/**
+ * Share command recording while keeping preview tools isolated from ambient execution hooks.
+ */
+fn execute(
+    program: &Path,
+    args: &[String],
+    cwd: &Path,
+    environment: &BTreeMap<String, String>,
+    timeout_seconds: u32,
+    cancelled: &AtomicBool,
+    isolated: bool,
+) -> Execution {
     let mut record = Execution {
         command: std::iter::once(program.to_string_lossy().into_owned())
             .chain(args.iter().cloned())
@@ -47,7 +93,7 @@ pub fn run(
         stderr: String::new(),
         failure: None,
     };
-    if let Err(error) = invoke(program, args, cwd, &mut record) {
+    if let Err(error) = invoke(program, args, cwd, &mut record, cancelled, isolated) {
         record.failure = Some(format!("{error:#}"));
     }
     record
@@ -56,14 +102,25 @@ pub fn run(
 /**
  * Redirect child output into bounded files and isolate the Unix process group for cleanup.
  */
-fn invoke(program: &Path, args: &[String], cwd: &Path, record: &mut Execution) -> Result<()> {
+fn invoke(
+    program: &Path,
+    args: &[String],
+    cwd: &Path,
+    record: &mut Execution,
+    cancelled: &AtomicBool,
+    isolated: bool,
+) -> Result<()> {
     ensure!(
         (1..=300).contains(&record.timeout_seconds),
         "tool timeout must be 1..300 seconds"
     );
+    ensure!(!cancelled.load(Ordering::Relaxed), "tool cancelled");
     let mut stdout = NamedTempFile::new()?;
     let mut stderr = NamedTempFile::new()?;
     let mut command = Command::new(program);
+    if isolated {
+        command.env_clear();
+    }
     command
         .args(args)
         .current_dir(cwd)
@@ -79,7 +136,13 @@ fn invoke(program: &Path, args: &[String], cwd: &Path, record: &mut Execution) -
     let mut child = command
         .spawn()
         .context("start explicitly authorized tool")?;
-    let outcome = wait(&mut child, record.timeout_seconds, &stdout, &stderr);
+    let outcome = wait(
+        &mut child,
+        record.timeout_seconds,
+        &stdout,
+        &stderr,
+        cancelled,
+    );
     if outcome.is_err() {
         #[cfg(unix)]
         {
@@ -104,9 +167,11 @@ fn wait(
     seconds: u32,
     stdout: &NamedTempFile,
     stderr: &NamedTempFile,
+    cancelled: &AtomicBool,
 ) -> Result<std::process::ExitStatus> {
     let start = Instant::now();
     loop {
+        ensure!(!cancelled.load(Ordering::Relaxed), "tool cancelled");
         ensure!(
             stdout.as_file().metadata()?.len() <= 8 * 1024 * 1024
                 && stderr.as_file().metadata()?.len() <= 65536,

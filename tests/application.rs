@@ -19,6 +19,7 @@ use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 fn server(database: &Path, manifest: &Path, artifacts: &Path) -> Result<axum::Router> {
     ripplemap::server::application(ripplemap::server::Options {
         database: database.into(),
+        upgrade_tools: None,
         manifest: manifest.into(),
         api_directory: Some(artifacts.into()),
         listen: "127.0.0.1:7837".parse()?,
@@ -252,6 +253,10 @@ fn local_application_reuses_engine_and_restricts_evidence_access() -> Result<()>
     assert_eq!(http(&server,"POST","/api/graph",Some(invalid),&headers).await?.0,422);
     let mut invalid=inventory;invalid["query"]["limit"]=json!(101);
     assert_eq!(http(&server,"POST","/api/graph",Some(invalid),&headers).await?.0,422);
+    let upgrade=json!({"id":"preview-1","input":{"repository":"consumer","commit":commit,"dependency":"example","version":"2.0.0","allow_install":false,"allow_compiler":false}});
+    assert_eq!(http(&server,"POST","/api/upgrade-check",Some(upgrade.clone()),&[]).await?.0,403);
+    assert_eq!(http(&server,"POST","/api/upgrade-check",Some(upgrade),&headers).await?.0,422);
+    assert_eq!(http(&server,"POST","/api/upgrade-check/cancel",Some(json!({"id":"absent"})),&headers).await?.0,404);
     let source = format!("/api/source?repository=consumer&commit={commit}&path=consumer.go&line=9");
     let (status, body) = http(&server, "GET", &source, None, &[]).await?;
     assert_eq!(status, 200, "{body}");

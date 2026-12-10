@@ -12,3 +12,6 @@ mod capabilities;
 pub(super) use capabilities::capabilities;
 pub(crate) mod coverage;
 pub use health::health_evidence;
+
+pub mod compiler;
+pub(crate) mod upgrade;

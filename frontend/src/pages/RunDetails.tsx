@@ -1,3 +1,5 @@
+import { UpgradeResult } from "../upgrade/Result";
+import type { UpgradeReport } from "../upgrade/types";
 import React, { useEffect, useState } from "react";
 import { request } from "../api";
 import { Badge, Commit, Empty, Failure, Loading, Table } from "../components";
@@ -148,9 +150,20 @@ export function RunDetails({
               </tr>
             )}
           />
-          {health ? (
+          {run.report.format === "ripplemap.upgrade" &&
+          run.report.format_version === 1 ? (
+            <UpgradeResult
+              report={run.report as unknown as UpgradeReport}
+              inspect={inspect}
+              openRun={(id) => {
+                location.href = `/?view=run&run=${id}`;
+              }}
+            />
+          ) : health ? (
             <HealthResult runId={run.id} report={health} inspect={inspect} />
-          ) : run.report.findings ? (
+          ) : run.report.findings &&
+            (!run.report.format ||
+              run.report.format === "ripplemap.analysis") ? (
             <AnalysisResult
               runId={run.id}
               report={run.report}

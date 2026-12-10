@@ -1,0 +1,10 @@
+{
+  "name": "@ripplemap/packaged-consumer-v1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ripplemap/library": "file:library-1.0.0.tgz",
+    "@ripplemap/packaged": "file:packaged-1.0.0.tgz"
+  }
+}

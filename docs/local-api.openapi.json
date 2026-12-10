@@ -945,6 +945,105 @@
           }
         ]
       }
+    },
+    "/api/upgrade-check": {
+      "post": {
+        "summary": "Run an explicitly authorized TypeScript/npm preview and save baseline/candidate evidence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpgradeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Completed preview {id,report}, or acknowledged cancellation; report.status is not a safety guarantee",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "report"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "report": {
+                      "$ref": "#/components/schemas/UpgradeReport"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "403": {
+            "description": "Host/origin/header denied"
+          },
+          "404": {
+            "description": "No active preview with this ID"
+          },
+          "409": {
+            "description": "Mutating engine occupied"
+          },
+          "422": {
+            "description": "Unsupported inputs, unavailable tools or authorization missing"
+          }
+        }
+      }
+    },
+    "/api/upgrade-check/cancel": {
+      "post": {
+        "summary": "Request cancellation of the active preview by its exact client-generated ID",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Completed preview {id,report}, or acknowledged cancellation; report.status is not a safety guarantee"
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "403": {
+            "description": "Host/origin/header denied"
+          },
+          "404": {
+            "description": "No active preview with this ID"
+          },
+          "409": {
+            "description": "Mutating engine occupied"
+          },
+          "422": {
+            "description": "Unsupported inputs, unavailable tools or authorization missing"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1453,6 +1552,368 @@
             "type": "boolean"
           },
           "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "UpgradeInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "commit",
+          "dependency",
+          "version",
+          "allow_install",
+          "allow_compiler"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "dependency": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "allow_install": {
+            "type": "boolean",
+            "description": "Explicit authorization to install packages in disposable directories, scripts disabled"
+          },
+          "allow_compiler": {
+            "type": "boolean",
+            "description": "Explicit authorization to execute the startup-configured trusted compiler helper"
+          },
+          "analysis_run": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      },
+      "UpgradeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "input"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9-]+$"
+          },
+          "input": {
+            "$ref": "#/components/schemas/UpgradeInput"
+          }
+        }
+      },
+      "UpgradeDiagnostic": {
+        "type": "object",
+        "required": [
+          "code",
+          "dependency",
+          "path",
+          "start",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dependency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "line",
+                  "column"
+                ],
+                "properties": {
+                  "line": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "column": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "UpgradeExecution": {
+        "type": "object",
+        "required": [
+          "command",
+          "cwd",
+          "environment",
+          "tool_version",
+          "timeout_seconds",
+          "exit_code",
+          "stdout",
+          "stderr",
+          "failure"
+        ],
+        "properties": {
+          "command": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "tool_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "exit_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "stdout": {
+            "type": "string"
+          },
+          "stderr": {
+            "type": "string"
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UpgradeSide": {
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "manifest",
+          "lockfile",
+          "files",
+          "diagnostics",
+          "diagnostics_total",
+          "executions",
+          "reason"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "not_run",
+              "completed",
+              "unknown",
+              "check_failed",
+              "cancelled"
+            ]
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manifest": {},
+          "lockfile": {},
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpgradeDiagnostic"
+            }
+          },
+          "diagnostics_total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "executions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpgradeExecution"
+            }
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UpgradeReport": {
+        "type": "object",
+        "required": [
+          "format",
+          "format_version",
+          "analysis_version",
+          "evaluated_at",
+          "repository",
+          "commit",
+          "package",
+          "snapshot",
+          "status",
+          "request",
+          "baseline",
+          "candidate",
+          "findings",
+          "static_references",
+          "truncated",
+          "cleanup",
+          "scope_notes"
+        ],
+        "properties": {
+          "format": {
+            "const": "ripplemap.upgrade"
+          },
+          "format_version": {
+            "const": 1
+          },
+          "analysis_version": {
+            "const": "upgrade-check-v1"
+          },
+          "evaluated_at": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "package": {
+            "type": "object"
+          },
+          "snapshot": {
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "no_new_compiler_failures",
+              "new_candidate_failures",
+              "baseline_failures_only",
+              "inconclusive",
+              "check_failed",
+              "cancelled"
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/UpgradeInput"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/UpgradeSide"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/UpgradeSide"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "classification",
+                "diagnostic",
+                "related_static_locations"
+              ],
+              "properties": {
+                "classification": {
+                  "enum": [
+                    "existing_baseline_failure",
+                    "new_candidate_failure",
+                    "resolved_baseline_failure"
+                  ]
+                },
+                "diagnostic": {
+                  "$ref": "#/components/schemas/UpgradeDiagnostic"
+                },
+                "related_static_locations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "static_references": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "cleanup": {
+            "type": "string"
+          },
+          "scope_notes": {
             "type": "array",
             "items": {
               "type": "string"

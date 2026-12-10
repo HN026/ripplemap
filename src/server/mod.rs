@@ -5,6 +5,7 @@ mod operations;
 mod routes;
 mod security;
 mod source;
+mod upgrade;
 
 use anyhow::{Result, ensure};
 pub use model::Options;
@@ -12,6 +13,7 @@ use std::{collections::BTreeMap, sync::Arc};
 
 pub(super) struct State {
     options: Options,
+    upgrade: std::sync::Mutex<Option<upgrade::Active>>,
     artifacts: BTreeMap<String, catalog::Artifact>,
     authorities: Vec<String>,
     engine: Arc<tokio::sync::Semaphore>,
@@ -35,6 +37,7 @@ pub fn application(options: Options) -> Result<axum::Router> {
     ];
     Ok(routes::router(Arc::new(State {
         options,
+        upgrade: std::sync::Mutex::new(None),
         artifacts,
         authorities,
         engine: Arc::new(tokio::sync::Semaphore::new(4)),

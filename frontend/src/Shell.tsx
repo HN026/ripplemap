@@ -4,6 +4,7 @@ const navigation = [
   ["repositories", "Repositories", "▦"],
   ["analysis", "Library analysis", "◎"],
   ["health", "Repository health", "✓"],
+  ["upgrade", "Upgrade preview", "↗"],
   ["runs", "Run details", "◷"],
 ];
 const headings: Record<string, [string, string]> = {
@@ -18,6 +19,10 @@ const headings: Record<string, [string, string]> = {
   health: [
     "Check repository compatibility",
     "Evaluate resolved dependencies within named, ecosystem-specific profiles.",
+  ],
+  upgrade: [
+    "Preview a dependency upgrade",
+    "Compare isolated baseline and candidate compiler evidence without editing the original checkout.",
   ],
   runs: [
     "Every result has a record",
