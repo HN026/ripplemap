@@ -2,7 +2,8 @@
 
 Ripplemap has two built-in adapters: `typescript-npm` and scoped `go-modules`. The registry is the Rust
 `adapters::Adapter` enum, with explicit dispatch. There is no dynamic loading,
-service, index-generation hook, or dependency installation at this boundary.
+service or index-generation hook. Dependency inspection does not install packages;
+the separate upgrade-preview operation requires explicit installation authorization.
 
 ```text
 registered package path + exact commit / explicit API snapshots
@@ -176,3 +177,9 @@ existing adapters and preserves unsupported roots as Unknown. Saved collection
 reports have their own version-one format and leave legacy formats/schema intact.
 See the [support matrix and adapter-author guide](adapter-authoring.md) for fixed
 dispatch responsibilities and the evidence required to add another ecosystem.
+
+## Upgrade preview scope
+
+TypeScript/npm supports explicitly authorized standalone-package previews through
+`upgrade-check`. Go reports this operation as unsupported. See
+[upgrade previews](upgrade-previews.md) for exact layouts, limits and validation.

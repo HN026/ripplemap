@@ -13,6 +13,10 @@ connect supported packaged public exports to indexed consumers. `analyze` compar
 explicit base/head API snapshots, reports observed consumer impact, and saves the
 run for later inspection with `runs`. `health` checks recorded repository
 compatibility within explicit dependency, TypeScript, or scoped Go build profiles.
+`upgrade-check` compares baseline and candidate compiler evidence for supported
+TypeScript/npm updates in disposable workspaces, with explicit install/compiler
+authorization. See [upgrade previews](docs/upgrade-previews.md) for CLI/UI usage,
+the offline example, output and scope.
 Each snapshot records its repository, exact commit, successful index-generation
 time, indexer version, and SHA-256 digest. Index generation is an explicit external
 step. Ripplemap does not run an indexer during ingestion.

@@ -1,6 +1,6 @@
 # Local application
 
-Ripplemap serves four React investigation screens from the same Rust binary as the
+Ripplemap serves React investigation screens from the same Rust binary as the
 CLI. Axum/Tokio handle loopback HTTP; SQLite, semantic lookup, API comparisons and
 health checks remain in the existing synchronous engine. No hosted service or
 external application account is required.
@@ -74,6 +74,9 @@ The destination must not exist; preparation never overwrites an existing project
   versions, candidates, omitted rows and coverage gaps.
 - **Repository health:** per-root profiles, required enabled/disabled checks,
   per-dependency health/resolution, source diagnostics and Unknown evidence.
+- **Upgrade preview:** explicitly authorized standalone TypeScript/npm updates in
+  disposable workspaces, baseline/candidate diagnostics, cancellation, execution
+  evidence and saved results. See [upgrade previews](upgrade-previews.md).
 - **Run details:** searchable saved runs, exact input snapshots, completed evidence
   evaluation/persistence stages, warnings, diagnostics, scope and results. Stages
   describe completed saved outcomes; per-stage durations were not recorded by
@@ -118,13 +121,15 @@ select the corresponding compiler checkbox. Unconfigured tools are disabled with
 an explanation. Requests cannot supply executable/helper/cache paths. Existing
 clean-checkout, offline, timeout, supported-layout and diagnostic-attribution
 rules still apply. No installs, indexers, generators or project scripts run as
-hidden side effects.
+hidden side effects. Upgrade previews have separate startup configuration and
+per-request install/compiler authorization; lifecycle scripts remain disabled.
 
 ## Local API and boundaries
 
 The [OpenAPI contract](local-api.openapi.json) describes `/api/catalog`,
 `/api/inspect`, `/api/analyze`, `/api/health`, `/api/runs`, `/api/runs/{id}` and
-`/api/source`, plus read-only graph projections through `POST /api/graph`. Successful analysis/health responses preserve the original engine
+`/api/source`, plus read-only graph projections through `POST /api/graph` and explicit preview
+operations through `POST /api/upgrade-check` and `POST /api/upgrade-check/cancel`. Successful analysis/health responses preserve the original engine
 `{id, report}` wire format. HTTP 200 means the request completed, not that health
 is good or a change is safe. The report's status/coverage carries that meaning.
 Validation errors are structured `{error: {message}}` responses; command startup
@@ -137,8 +142,8 @@ nosniff headers. Only three fixed bundled frontend assets and registered indexed
 source are served. This is a trusted local-user application, not authenticated
 multi-user hosting or an OS sandbox.
 
-The server allows four blocking engine/read slots and one mutating analysis or
-health request at a time. Additional work returns 409 with a retry explanation;
+The server allows four blocking engine/read slots and one mutating analysis,
+health or upgrade request at a time. Additional work returns 409 with a retry explanation;
 there is no unbounded queue. Request bodies are capped at 8 MiB. Large-project
 responsiveness and other compiler platforms have not been measured here.
 
