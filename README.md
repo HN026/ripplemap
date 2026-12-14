@@ -5,7 +5,12 @@ impact of library API changes using SCIP semantic indexes. Symbol identities
 include package names and exact versions, so references are matched by semantic
 identity rather than function names.
 
-The Rust CLI imports pre-generated SCIP indexes into a local SQLite database.
+The Rust CLI imports SCIP indexes into a local SQLite database.
+Use `index generate`, `index import`, and `index status` for explicitly authorized
+TypeScript indexing, immutable artifacts, input verification and reuse. Generation
+also runs through a bounded queue in the local UI when tools are configured.
+See [semantic indexing](docs/indexing.md) for the reproducible example, CI artifact
+workflow, supported prerequisites and evidence limits.
 Use `ingest`, `snapshots`, and `usages` to import and inspect semantic evidence.
 Use `repositories` and `dependencies` to register local paths and inspect committed
 npm or scoped Go module dependency evidence. Use `api extract`, `api resolve`, and `api bridge` to
@@ -18,8 +23,8 @@ TypeScript/npm updates in disposable workspaces, with explicit install/compiler
 authorization. See [upgrade previews](docs/upgrade-previews.md) for CLI/UI usage,
 the offline example, output and scope.
 Each snapshot records its repository, exact commit, successful index-generation
-time, indexer version, and SHA-256 digest. Index generation is an explicit external
-step. Ripplemap does not run an indexer during ingestion.
+time, indexer version, and SHA-256 digest. Index generation invokes an external tool only when explicitly requested and authorized.
+Ripplemap does not run an indexer during ingestion.
 
 ## Local investigation app
 
@@ -53,8 +58,8 @@ and bounded display/coverage behavior.
 
 Requires Rust 1.95 or later and a C compiler for bundled SQLite. Git is required
 for repository registration, dependency inspection, and tests. Node is needed only
-for TypeScript API extraction, the optional compiler health profile, and fixture
-tooling. Go 1.27.3 and a trusted Go export helper are needed only for live Go
+for explicit TypeScript indexing/API extraction, the optional compiler health
+profile, and fixture tooling. Go 1.27.3 and a trusted Go export helper are needed only for live Go
 inspection/API/compiler operations; pre-generated Go evidence can be imported
 offline. See [Go workflows](docs/go-adapter.md) for the supported subset.
 

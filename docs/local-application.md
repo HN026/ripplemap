@@ -188,3 +188,12 @@ bundle consistency. The browser flow is also available through the workflow's
 explicit `browser` dispatch option; large benchmarks and real index regeneration
 are separate manual checks. Current implementation was manually validated on
 Darwin/arm64 with Chromium; other browser/platform combinations are not claimed.
+
+## Explicit indexing
+
+The Repositories screen can generate TypeScript SCIP artifacts when trusted tools
+are configured with `serve --indexer --index-node --index-artifacts`. Each request
+requires authorization and an exact registered commit; import is a separate
+button. Progress, cancellation, input verification and saved provenance inspection
+use the shared indexing engine. See [indexing](indexing.md) for commands, bounds,
+CI artifacts and supported scope. Registration and analysis still never trigger indexing.
