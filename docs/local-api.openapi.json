@@ -1044,6 +1044,180 @@
           }
         }
       }
+    },
+    "/api/index/jobs": {
+      "post": {
+        "summary": "Queue explicit TypeScript generation; one active job and four waiting. No snapshot import.",
+        "responses": {
+          "202": {
+            "description": "Accepted job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndexJob"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unknown artifact/job"
+          },
+          "403": {
+            "description": "Disallowed host, origin or mutation header"
+          },
+          "409": {
+            "description": "Queue/engine busy, or indexing not configured"
+          },
+          "422": {
+            "description": "Invalid evidence or generation authorization missing"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndexRequest"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Read at most 32 in-memory job summaries; completed reports remain in saved runs.",
+        "responses": {
+          "200": {
+            "description": "Completed operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndexJobs"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unknown artifact/job"
+          },
+          "403": {
+            "description": "Disallowed host, origin or mutation header"
+          },
+          "409": {
+            "description": "Queue/engine busy, or indexing not configured"
+          },
+          "422": {
+            "description": "Invalid evidence or generation authorization missing"
+          }
+        }
+      }
+    },
+    "/api/index/jobs/{id}/cancel": {
+      "post": {
+        "summary": "Cancel an exact queued or active job; stop its child process group.",
+        "responses": {
+          "200": {
+            "description": "Completed operation"
+          },
+          "400": {
+            "description": "Invalid request or unknown artifact/job"
+          },
+          "403": {
+            "description": "Disallowed host, origin or mutation header"
+          },
+          "409": {
+            "description": "Queue/engine busy, or indexing not configured"
+          },
+          "422": {
+            "description": "Invalid evidence or generation authorization missing"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/index/status": {
+      "post": {
+        "summary": "Verify live source/dependency fingerprints without executing an indexer.",
+        "responses": {
+          "200": {
+            "description": "Exact repository/commit with status current, stale, unknown, missing or unverified, reason and available recorded/current fingerprints"
+          },
+          "400": {
+            "description": "Invalid request or unknown artifact/job"
+          },
+          "403": {
+            "description": "Disallowed host, origin or mutation header"
+          },
+          "409": {
+            "description": "Queue/engine busy, or indexing not configured"
+          },
+          "422": {
+            "description": "Invalid evidence or generation authorization missing"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndexSelection"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/index/import": {
+      "post": {
+        "summary": "Explicitly validate and transactionally import a completed artifact by opaque ID.",
+        "responses": {
+          "200": {
+            "description": "Saved ripplemap.index-run v1 import receipt; snapshot replacement is transactional"
+          },
+          "400": {
+            "description": "Invalid request or unknown artifact/job"
+          },
+          "403": {
+            "description": "Disallowed host, origin or mutation header"
+          },
+          "409": {
+            "description": "Queue/engine busy, or indexing not configured"
+          },
+          "422": {
+            "description": "Invalid evidence or generation authorization missing"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndexImport"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1918,6 +2092,139 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "IndexRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "commit",
+          "allow_indexer"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"
+          },
+          "allow_indexer": {
+            "const": true
+          },
+          "force": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "IndexSelection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "commit"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"
+          }
+        }
+      },
+      "IndexImport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id"
+        ],
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "IndexJob": {
+        "type": "object",
+        "required": [
+          "id",
+          "repository",
+          "commit",
+          "status",
+          "stage",
+          "submitted_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "submitted_at": {
+            "type": "string"
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "artifact_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "run_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "IndexJobs": {
+        "type": "object",
+        "required": [
+          "jobs",
+          "capacity",
+          "active_limit"
+        ],
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/IndexJob"
+            }
+          },
+          "capacity": {
+            "const": 4
+          },
+          "active_limit": {
+            "const": 1
           }
         }
       }

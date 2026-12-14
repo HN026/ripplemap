@@ -4,6 +4,7 @@ use std::{net::SocketAddr, path::PathBuf};
 
 pub struct Options {
     pub database: PathBuf,
+    pub indexing_tools: Option<crate::indexing::Tools>,
     pub upgrade_tools: Option<crate::upgrade::Tools>,
     pub manifest: PathBuf,
     pub api_directory: Option<PathBuf>,

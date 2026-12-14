@@ -19,6 +19,7 @@ use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 fn server(database: &Path, manifest: &Path, artifacts: &Path) -> Result<axum::Router> {
     ripplemap::server::application(ripplemap::server::Options {
         database: database.into(),
+        indexing_tools: None,
         upgrade_tools: None,
         manifest: manifest.into(),
         api_directory: Some(artifacts.into()),
@@ -141,6 +142,15 @@ fn local_application_reuses_engine_and_restricts_evidence_access() -> Result<()>
     store.ingest(&packaged.join("consumer-v1/index.scip"),&SnapshotInput{repository:"packaged-consumer".into(),commit:commit.clone(),indexed_at:indexed_at.clone()})?;
     drop(store);
     let server = server(&database, &manifest_file, &artifacts)?;
+    let (code,jobs)=http(&server,"GET","/api/index/jobs",None,&[]).await?;
+    ensure!(code==200 && serde_json::from_str::<Value>(&jobs)?["jobs"]==json!([]));
+    let (code,_)=http(&server,"POST","/api/index/jobs",Some(json!({"repository":"consumer","commit":commit,"allow_indexer":true})),&[("x-ripplemap-request","1")]).await?;
+    ensure!(code==409,"unconfigured indexing was accepted");
+    let (code,_)=http(&server,"POST","/api/index/import",Some(json!({"artifact_id":"../../escape"})),&[("x-ripplemap-request","1")]).await?;
+    ensure!(code!=200,"unconfigured artifact import was accepted");
+    let (code,_)=http(&server,"POST","/api/index/status",Some(json!({"repository":"consumer","commit":commit})),&[]).await?;
+    ensure!(code==403,"index status bypassed mutation-header boundary");
+
     let (status, html) = http(&server, "GET", "/", None, &[]).await?;
     assert_eq!(status, 200);
     assert!(html.contains("/assets/app.js"));

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
@@ -22,6 +22,18 @@ function run(program, args) {
 
 run("cargo", ["build", "--locked"]);
 run("python3", ["scripts/prepare-ui-demo.py", "--output", fixture]);
+const indexing = process.env.RIPPLEMAP_INDEX_ACCEPTANCE === "1";
+const indexFixture = join(work, "indexing");
+if (indexing) {
+  run("python3", ["scripts/prepare-index-demo.py", indexFixture]);
+  const manifestPath = join(fixture, "repositories.json");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const additional = JSON.parse(
+    readFileSync(join(indexFixture, "repositories.json"), "utf8"),
+  );
+  manifest.repositories.push(...additional.repositories);
+  writeFileSync(manifestPath, JSON.stringify(manifest));
+}
 const child = spawn(
   join(root, "target/debug/ripplemap"),
   [
@@ -43,6 +55,19 @@ const child = spawn(
           "--upgrade-offline",
           "--upgrade-candidate-archive",
           join(fixture, "checkout/upgrade-consumer/packaged-2.0.0.tgz"),
+        ]
+      : []),
+    ...(indexing
+      ? [
+          "--indexer",
+          join(
+            root,
+            "node_modules/@sourcegraph/scip-typescript/dist/src/main.js",
+          ),
+          "--index-node",
+          join(root, "node_modules/node/bin/node"),
+          "--index-artifacts",
+          join(indexFixture, "artifacts"),
         ]
       : []),
     "--listen",

@@ -8,6 +8,15 @@ use std::{
 pub(super) struct Serve {
     #[arg(long, default_value = "ripplemap.json")]
     manifest: PathBuf,
+    /// Enable explicitly authorized generation through this trusted scip-typescript entry point.
+    #[arg(long, requires = "index_artifacts")]
+    indexer: Option<PathBuf>,
+    #[arg(long, requires = "indexer")]
+    index_artifacts: Option<PathBuf>,
+    #[arg(long, default_value = "node")]
+    index_node: PathBuf,
+    #[arg(long, default_value_t=120, value_parser=clap::value_parser!(u32).range(1..=300))]
+    index_timeout_seconds: u32,
     /// Allow this trusted npm binary for explicitly authorized disposable upgrade checks.
     #[arg(long, requires = "upgrade_helper")]
     upgrade_npm: Option<PathBuf>,
@@ -43,6 +52,12 @@ pub(super) struct Serve {
 pub(super) fn run(database: &Path, args: Serve) -> anyhow::Result<()> {
     ripplemap::server::serve(ripplemap::server::Options {
         database: database.into(),
+        indexing_tools: args.indexer.map(|indexer| ripplemap::indexing::Tools {
+            indexer,
+            node: args.index_node,
+            artifacts: args.index_artifacts.unwrap(),
+            timeout_seconds: args.index_timeout_seconds,
+        }),
         upgrade_tools: args.upgrade_npm.map(|npm| ripplemap::upgrade::Tools {
             npm,
             node: args.upgrade_node,

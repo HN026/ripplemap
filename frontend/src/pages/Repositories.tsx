@@ -1,3 +1,4 @@
+import { IndexPanel } from "../indexing/Panel";
 import { GraphExplorer } from "../graph/Explorer";
 import type { GraphSource } from "../graph/model";
 import React, { useState } from "react";
@@ -15,6 +16,7 @@ export function Repositories({
   selection,
   setSelection,
   inspect,
+  openRun,
 }: PageProps) {
   const [graphSource, setGraphSource] = useState<GraphSource>();
   const [report, setReport] = useState<Report>();
@@ -135,6 +137,7 @@ export function Repositories({
           </tr>
         )}
       />
+      <IndexPanel catalog={catalog} selection={selection} openRun={openRun} />
       {graphSource && (
         <GraphExplorer
           source={graphSource}

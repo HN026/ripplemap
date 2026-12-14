@@ -1,5 +1,6 @@
 mod catalog;
 mod error;
+mod indexing;
 mod model;
 mod operations;
 mod routes;
@@ -12,6 +13,7 @@ pub use model::Options;
 use std::{collections::BTreeMap, sync::Arc};
 
 pub(super) struct State {
+    indexing: Option<crate::indexing::jobs::Runner>,
     options: Options,
     upgrade: std::sync::Mutex<Option<upgrade::Active>>,
     artifacts: BTreeMap<String, catalog::Artifact>,
@@ -23,11 +25,22 @@ pub(super) struct State {
 /**
  * Build the reusable local application router with the same guards used by the CLI server.
  */
-pub fn application(options: Options) -> Result<axum::Router> {
+pub fn application(mut options: Options) -> Result<axum::Router> {
     ensure!(
         options.listen.ip().is_loopback(),
         "serve supports loopback addresses only"
     );
+    if let Some(tools) = options.indexing_tools.as_mut() {
+        tools.artifacts = tools.artifacts.canonicalize()?;
+        ensure!(
+            tools.artifacts.is_dir(),
+            "index artifacts root must be an existing directory"
+        );
+        tools.indexer = tools.indexer.canonicalize()?;
+        if tools.node.components().count() > 1 {
+            tools.node = tools.node.canonicalize()?;
+        }
+    }
     crate::store::Store::open(&options.database)?;
     model::manifest(&options.manifest)?;
     let artifacts = catalog::artifacts(options.api_directory.as_deref())?;
@@ -35,7 +48,19 @@ pub fn application(options: Options) -> Result<axum::Router> {
         options.listen.to_string(),
         format!("localhost:{}", options.listen.port()),
     ];
+    let indexing = options
+        .indexing_tools
+        .as_ref()
+        .map(|tools| {
+            crate::indexing::jobs::Runner::new(
+                options.database.clone(),
+                options.manifest.clone(),
+                tools.clone(),
+            )
+        })
+        .transpose()?;
     Ok(routes::router(Arc::new(State {
+        indexing,
         options,
         upgrade: std::sync::Mutex::new(None),
         artifacts,

@@ -25,6 +25,10 @@ pub(super) fn router(state: Arc<State>) -> Router {
         .route("/assets/app.js", get(javascript))
         .route("/assets/app.css", get(stylesheet))
         .route("/api/catalog", get(catalog))
+        .route("/api/index/jobs", get(index_jobs).post(index_submit))
+        .route("/api/index/jobs/{id}/cancel", post(index_cancel))
+        .route("/api/index/status", post(index_status))
+        .route("/api/index/import", post(index_import))
         .route("/api/graph", post(graph))
         .route("/api/upgrade-check", post(upgrade))
         .route("/api/upgrade-check/cancel", post(cancel_upgrade))
@@ -240,4 +244,56 @@ async fn cancel_upgrade(
 ) -> Result<Json<Value>> {
     let Json(request) = body(payload)?;
     super::upgrade::cancel(&state, request).map(Json)
+}
+
+/**
+ * Read bounded indexing progress without waiting for an analysis worker.
+ */
+async fn index_jobs(ExtractState(state): ExtractState<Arc<State>>) -> Result<Json<Value>> {
+    super::indexing::list(&state).map(Json)
+}
+/**
+ * Enqueue an authorized request immediately while external generation runs on its single worker.
+ */
+async fn index_submit(
+    ExtractState(state): ExtractState<Arc<State>>,
+    payload: std::result::Result<Json<crate::indexing::Request>, JsonRejection>,
+) -> Result<impl IntoResponse> {
+    let Json(request) = body(payload)?;
+    Ok((
+        StatusCode::ACCEPTED,
+        Json(super::indexing::submit(&state, request)?),
+    ))
+}
+/**
+ * Cancel one opaque job without waiting for the occupied indexing worker.
+ */
+async fn index_cancel(
+    ExtractState(state): ExtractState<Arc<State>>,
+    path: std::result::Result<Path<String>, PathRejection>,
+    payload: std::result::Result<Json<super::indexing::Empty>, JsonRejection>,
+) -> Result<Json<Value>> {
+    let _ = body(payload)?;
+    let Path(id) = path.map_err(|e| Error(StatusCode::BAD_REQUEST, e.body_text()))?;
+    super::indexing::cancel(&state, &id).map(Json)
+}
+/**
+ * Verify working input freshness in a bounded read slot without running external tools.
+ */
+async fn index_status(
+    ExtractState(state): ExtractState<Arc<State>>,
+    payload: std::result::Result<Json<super::indexing::Selection>, JsonRejection>,
+) -> Result<Json<Value>> {
+    let Json(request) = body(payload)?;
+    blocking(state, false, move |s| super::indexing::status(s, request)).await
+}
+/**
+ * Transactionally import an explicit completed bundle under the existing single-mutator guard.
+ */
+async fn index_import(
+    ExtractState(state): ExtractState<Arc<State>>,
+    payload: std::result::Result<Json<super::indexing::Import>, JsonRejection>,
+) -> Result<Json<Value>> {
+    let Json(request) = body(payload)?;
+    blocking(state, true, move |s| super::indexing::import(s, request)).await
 }

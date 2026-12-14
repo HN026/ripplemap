@@ -1,3 +1,5 @@
+import { IndexResult } from "../indexing/Result";
+import type { IndexReport } from "../indexing/types";
 import { UpgradeResult } from "../upgrade/Result";
 import type { UpgradeReport } from "../upgrade/types";
 import React, { useEffect, useState } from "react";
@@ -18,6 +20,18 @@ function inputs(report: Report): {
   freshness: string;
 }[] {
   const found = [
+    ...(report.format === "ripplemap.index-run" &&
+    !report.snapshot &&
+    report.repository &&
+    report.commit
+      ? [
+          {
+            repository: report.repository,
+            commit: report.commit,
+            freshness: "generation target; not imported in this run",
+          },
+        ]
+      : []),
     ...[
       report.snapshot,
       report.base?.producer,
@@ -113,7 +127,11 @@ export function RunDetails({
           </div>
           <ol className="stages" aria-label="Recorded run stages">
             <li>
-              <strong>Evidence evaluation completed</strong>
+              <strong>
+                {run.report.format === "ripplemap.index-run"
+                  ? "Index attempt recorded"
+                  : "Evidence evaluation completed"}
+              </strong>
               <span>
                 Saved engine output retains its supported changes, findings and
                 coverage gaps.
@@ -143,15 +161,26 @@ export function RunDetails({
                 <td>
                   <Commit value={r.commit} />
                 </td>
-                <td>{r.snapshot?.indexed_at ?? "Missing index"}</td>
+                <td>
+                  {r.snapshot?.indexed_at ??
+                    (run.report.format === "ripplemap.index-run"
+                      ? "Not imported in this run"
+                      : "Missing index")}
+                </td>
                 <td>
                   <Badge value={r.freshness} />
                 </td>
               </tr>
             )}
           />
-          {run.report.format === "ripplemap.upgrade" &&
+          {run.report.format === "ripplemap.index-run" &&
           run.report.format_version === 1 ? (
+            <IndexResult
+              report={run.report as unknown as IndexReport}
+              inspect={inspect}
+            />
+          ) : run.report.format === "ripplemap.upgrade" &&
+            run.report.format_version === 1 ? (
             <UpgradeResult
               report={run.report as unknown as UpgradeReport}
               inspect={inspect}
