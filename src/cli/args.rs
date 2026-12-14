@@ -19,6 +19,11 @@ pub(super) struct Cli {
 
 #[derive(Subcommand)]
 pub(super) enum Command {
+    /// Explicitly generate, import or verify semantic index artifacts.
+    Index {
+        #[command(subcommand)]
+        command: super::indexing::Command,
+    },
     /// Compare a dependency upgrade in disposable TypeScript/npm workspaces.
     UpgradeCheck(super::upgrade::Upgrade),
     /// Launch the loopback application with bundled investigation screens.

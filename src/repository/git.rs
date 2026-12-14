@@ -42,6 +42,17 @@ impl Revision {
     }
 
     /**
+     * Retain the exact committed tree identity separately from mutable working input fingerprints.
+     */
+    pub(crate) fn tree_id(&self) -> Result<String> {
+        let output = command(&self.root)
+            .args(["rev-parse", &format!("{}^{{tree}}", self.commit)])
+            .output()?;
+        ensure!(output.status.success(), "read exact source tree identity");
+        Ok(String::from_utf8(output.stdout)?.trim().into())
+    }
+
+    /**
      * Return the canonical checkout root used for committed evidence reads.
      */
     pub(crate) fn root(&self) -> &Path {
@@ -53,14 +64,11 @@ impl Revision {
      */
     pub(crate) fn clean_checkout(&self) -> Result<bool> {
         let head = command(&self.root).args(["rev-parse", "HEAD"]).output()?;
-        let status = command(&self.root)
-            .args(["status", "--porcelain=v1", "--untracked-files=normal"])
-            .output()?;
-        ensure!(
-            head.status.success() && status.status.success(),
-            "inspect compiler checkout state"
-        );
-        Ok(String::from_utf8(head.stdout)?.trim() == self.commit && status.stdout.is_empty())
+        let mut status = command(&self.root);
+        status.args(["status", "--porcelain=v1", "--untracked-files=normal"]);
+        let changes = bounded_output(status)?;
+        ensure!(head.status.success(), "inspect compiler checkout state");
+        Ok(String::from_utf8(head.stdout)?.trim() == self.commit && changes.is_empty())
     }
 
     /**

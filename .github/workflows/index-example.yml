@@ -1,0 +1,41 @@
+name: Index fixture artifact
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install validated Rust toolchain
+        run: rustup toolchain install 1.95.0 --profile minimal
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.2'
+          cache: npm
+      - name: Explicit fixture indexer setup
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build Ripplemap
+        run: cargo +1.95.0 build --locked
+      - name: Prepare isolated fixture inputs
+        run: python3 scripts/prepare-index-demo.py "$RUNNER_TEMP/index-demo" > "$RUNNER_TEMP/index-inputs.json"
+      - name: Explicitly generate a SCIP artifact and provenance
+        env:
+          INDEX_DEMO: ${{ runner.temp }}/index-demo
+        run: |
+          revision="$(git -C "$INDEX_DEMO/consumer" rev-parse HEAD)"
+          target/debug/ripplemap --database "$INDEX_DEMO/ripplemap.sqlite3" index generate \
+            --manifest "$INDEX_DEMO/repositories.json" --repository index-consumer --commit "$revision" \
+            --artifacts "$INDEX_DEMO/artifacts" --node "$(command -v node)" \
+            --indexer "$GITHUB_WORKSPACE/node_modules/@sourcegraph/scip-typescript/dist/src/main.js" \
+            --allow-indexer --json > "$INDEX_DEMO/generation.json"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ripplemap-fixture-index
+          path: |
+            ${{ runner.temp }}/index-demo/artifacts/bundles
+            ${{ runner.temp }}/index-demo/generation.json
+          if-no-files-found: error

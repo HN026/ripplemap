@@ -4,6 +4,7 @@ mod api;
 mod args;
 mod dependencies;
 mod health;
+mod indexing;
 mod ingest;
 mod repositories;
 mod serve;
@@ -23,6 +24,7 @@ use args::{Cli, Command};
 pub fn run() -> Result<std::process::ExitCode> {
     let cli = Cli::parse();
     match cli.command {
+        Command::Index { command } => return indexing::run(&cli.database, command),
         Command::Serve(args) => serve::run(&cli.database, args),
         Command::Adapters { command } => adapters::run(command),
         Command::UpgradeCheck(args) => return upgrade::run(&cli.database, args),

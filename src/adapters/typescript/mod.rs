@@ -15,3 +15,5 @@ pub use health::health_evidence;
 
 pub mod compiler;
 pub(crate) mod upgrade;
+
+pub(crate) mod indexing;

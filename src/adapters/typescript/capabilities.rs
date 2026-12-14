@@ -16,7 +16,7 @@ pub(crate) fn capabilities() -> Vec<Capability> {
         ("typescript_compiler", "clean exact checkout, installed declarations and supported missing exports", Support::Conditional, "Requires explicit trusted helper authorization; no installation or project scripts; time/output bounds and checkout consistency apply"),
         ("signature_compatibility", "general assignability, overload and behavioral compatibility", Support::Unsupported, "Only the documented minimum-argument increase is classified; no complete signature or runtime compatibility proof"),
         ("upgrade_check", "standalone npm direct dependency previews", Support::Conditional, "Explicit install/compiler authorization; disposable baseline/candidate workspaces, npm lockfile v2/v3, no lifecycle scripts. Workspaces, overrides and unsupported compiler layouts remain inconclusive"),
-        ("index_generation", "automatic index generation", Support::Unsupported, "Generate SCIP externally and import it explicitly"),
+        ("index_generation", "explicit scip-typescript artifact generation", Support::Conditional, "Requires authorized Node 24.22.2/scip-typescript 0.6.2, clean exact checkout, tsconfig, npm lockfile v2/v3 and installed dependencies; generation and import remain separate"),
     ].into_iter().map(|(operation, construct, support, reason)| Capability {
         id: format!("typescript-npm:{operation}"), ecosystem: "npm".into(),
         source_language: (!matches!(operation, "dependencies" | "dependency_constraints" | "peer_compatibility")).then(|| "typescript".into()),

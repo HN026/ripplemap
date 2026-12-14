@@ -12,6 +12,7 @@ pub(crate) fn capabilities() -> Vec<Capability> {
         ("index_age", "recorded index time and explicit freshness threshold", Support::Conditional, "Missing/stale/future evidence is unknown"),
         ("go_compiler", "explicit offline go build in a clean exact checkout", Support::Conditional, "No installs/downloads or project scripts; recorded configuration only, not runtime compatibility"),
         ("upgrade_check", "Go dependency upgrade previews", Support::Unsupported, "Only TypeScript/npm disposable upgrade previews are implemented"),
+        ("index_generation", "Go semantic index generation", Support::Unsupported, "Generate SCIP externally; Ripplemap currently automates only the scoped TypeScript/npm indexer"),
         ("go_signature", "general Go signature/interface/ABI compatibility", Support::Unsupported, "Only removed named functions are classified"),
     ].into_iter().map(|(operation, construct, support, reason)| Capability { id: format!("go-modules:{operation}"), ecosystem: "gomod".into(), source_language: Some("go".into()), operation: operation.into(), construct: construct.into(), support, reason: Some(reason.into()) }).collect()
 }

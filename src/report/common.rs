@@ -182,6 +182,20 @@ pub fn dependencies(
  * Replay the original saved format without requiring its former snapshots or checkout.
  */
 pub fn saved(output: &mut impl Write, id: i64, value: serde_json::Value, json: bool) -> Result<()> {
+    if value["format"] == "ripplemap.index-run" {
+        ensure!(
+            value["format_version"] == 1,
+            "unsupported indexing report version"
+        );
+        return crate::indexing::write(
+            output,
+            &crate::indexing::SavedRun {
+                id,
+                report: serde_json::from_value(value)?,
+            },
+            json,
+        );
+    }
     if value.get("format").and_then(|v| v.as_str()) == Some("ripplemap.upgrade") {
         ensure!(
             value["format_version"] == 1,

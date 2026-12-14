@@ -1,6 +1,7 @@
 mod analyses;
 mod dependencies;
 mod documents;
+mod indexing;
 mod ingest;
 mod schema;
 mod snapshots;

@@ -35,11 +35,11 @@ impl Store {
         );
         let tx = self.connection.unchecked_transaction()?;
         let pattern = search.to_ascii_lowercase();
-        let filter = "FROM analysis_runs WHERE instr(lower(coalesce(json_extract(report_json,'$.analysis_version'),'') || ' ' || coalesce(json_extract(report_json,'$.base.evidence.package.name'),json_extract(report_json,'$.package.name'),'collection') || ' ' || cast(id AS TEXT)),?1)>0";
+        let filter = "FROM analysis_runs WHERE instr(lower(coalesce(json_extract(report_json,'$.analysis_version'),'') || ' ' || coalesce(json_extract(report_json,'$.base.evidence.package.name'),json_extract(report_json,'$.package.name'),json_extract(report_json,'$.repository'),'collection') || ' ' || cast(id AS TEXT)),?1)>0";
         let total: i64 = tx.query_row(&format!("SELECT count(*) {filter}"), [&pattern], |r| {
             r.get(0)
         })?;
-        let mut query = tx.prepare(&format!("SELECT id,json_extract(report_json,'$.evaluated_at'),json_extract(report_json,'$.analysis_version'),coalesce(json_extract(report_json,'$.base.evidence.package.name'),json_extract(report_json,'$.package.name'),'collection'),json_extract(report_json,'$.status'),coalesce(json_extract(report_json,'$.observed_repositories'),0) {filter} ORDER BY id DESC LIMIT ?2 OFFSET ?3"))?;
+        let mut query = tx.prepare(&format!("SELECT id,json_extract(report_json,'$.evaluated_at'),json_extract(report_json,'$.analysis_version'),coalesce(json_extract(report_json,'$.base.evidence.package.name'),json_extract(report_json,'$.package.name'),json_extract(report_json,'$.repository'),'collection'),json_extract(report_json,'$.status'),coalesce(json_extract(report_json,'$.observed_repositories'),0) {filter} ORDER BY id DESC LIMIT ?2 OFFSET ?3"))?;
         let rows = query.query_map(params![pattern,per_page,i64::from(page-1)*i64::from(per_page)], |r| Ok(json!({"id":r.get::<_,i64>(0)?,"evaluated_at":r.get::<_,Option<String>>(1)?,"analysis_version":r.get::<_,Option<String>>(2)?,"package":r.get::<_,String>(3)?,"status":r.get::<_,Option<String>>(4)?,"observed_repositories":r.get::<_,i64>(5)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
         Ok(json!({"items":rows,"total":total,"page":page,"per_page":per_page}))
     }

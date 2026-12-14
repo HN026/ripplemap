@@ -12,20 +12,40 @@ impl Store {
      * Import one snapshot and attach the index path and requested identity to failures.
      */
     pub fn ingest(&mut self, path: &Path, input: &SnapshotInput) -> Result<Snapshot> {
-        self.ingest_inner(path, input).with_context(|| {
-            format!(
-                "ingest {} for repository {:?} at {}",
-                path.display(),
-                input.repository,
-                input.commit
-            )
-        })
+        self.ingest_inner(path, input, None)
+            .map(|r| r.0)
+            .with_context(|| {
+                format!(
+                    "ingest {} for repository {:?} at {}",
+                    path.display(),
+                    input.repository,
+                    input.commit
+                )
+            })
     }
 
     /**
-     * Transactionally replace a snapshot and persist its completed index digest.
+     * Import an artifact and its provenance receipt in the same snapshot replacement transaction.
      */
-    fn ingest_inner(&mut self, path: &Path, input: &SnapshotInput) -> Result<Snapshot> {
+    pub(crate) fn ingest_recorded(
+        &mut self,
+        path: &Path,
+        input: &SnapshotInput,
+        report: serde_json::Value,
+    ) -> Result<(Snapshot, i64)> {
+        let (snapshot, id) = self.ingest_inner(path, input, Some(report))?;
+        Ok((snapshot, id.context("missing import receipt")?))
+    }
+
+    /**
+     * Replace a snapshot and optional receipt within one validated ingestion transaction.
+     */
+    fn ingest_inner(
+        &mut self,
+        path: &Path,
+        input: &SnapshotInput,
+        report: Option<serde_json::Value>,
+    ) -> Result<(Snapshot, Option<i64>)> {
         input.validate()?;
         let (mut reader, metadata) = open_index(path)?;
         let tx = self
@@ -38,8 +58,11 @@ impl Store {
             params![reader.finish(), id],
         )?;
         let snapshot = Self::select_snapshot(&tx, id)?;
+        let run_id = report
+            .map(|report| super::indexing::record_receipt(&tx, &snapshot, report))
+            .transpose()?;
         tx.commit().context("commit snapshot replacement")?;
-        Ok(snapshot)
+        Ok((snapshot, run_id))
     }
 }
 

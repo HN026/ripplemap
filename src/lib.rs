@@ -19,3 +19,5 @@ pub mod server;
 pub mod graph;
 
 pub mod upgrade;
+
+pub mod indexing;
